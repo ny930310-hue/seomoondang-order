@@ -352,6 +352,98 @@
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
   .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 26px 10px; border: 1px dashed var(--line); border-radius: 12px; background: #fcfbf7; }
 
+  /* ---------- 카톡 멘트 복사 ---------- */
+  .kakao-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .kakao-row button {
+    height: 42px; padding: 0 4px; border-radius: 10px; cursor: pointer;
+    background: #fee500; border: 1px solid #efd900; color: #3b1e1e;
+    font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .kakao-row button:active { transform: translateY(1px); }
+
+  /* ---------- 완료함 ---------- */
+  .sum { cursor: pointer; }
+  .sum.sel { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(24,24,27,.08); }
+  .donebox { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fbfaf6; }
+  .donebox > summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
+    padding: 14px; font-size: 13.5px; font-weight: 800; color: var(--ink-2);
+  }
+  .donebox > summary::-webkit-details-marker { display: none; }
+  .donebox > summary .n { color: var(--accent); letter-spacing: 0; }
+  .donebox > summary .dw { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .donebox[open] > summary { border-bottom: 1px dashed var(--line); }
+  .donebox .donegrid { display: grid; gap: 10px; padding: 10px; margin: 0; }
+
+  /* ---------- A4 작업표 · 거래명세서 ---------- */
+  .printwrap {
+    position: fixed; inset: 0; z-index: 80; background: rgba(24,24,27,.6);
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  body.ps-open { overflow: hidden; }
+  .ps-bar {
+    position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    background: #fff; border-bottom: 1px solid var(--line); padding: 9px 12px;
+  }
+  .ps-tabs { display: flex; gap: 6px; }
+  .ps-tabs button {
+    height: 38px; padding: 0 13px; border-radius: 10px; cursor: pointer;
+    font-size: 13px; font-weight: 800; background: #fff; border: 1px solid var(--line); color: var(--ink-2);
+  }
+  .ps-tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .ps-acts { margin-left: auto; display: flex; gap: 6px; }
+  .ps-acts .btn { height: 38px; padding: 0 12px; font-size: 13px; }
+  .ps-scroll { padding: 14px 10px 44px; }
+  .ps-pane { max-width: 210mm; margin: 0 auto; }
+  .ps-pane[hidden] { display: none !important; }
+
+  .doc {
+    background: #fff; color: #111; width: 100%; max-width: 210mm; margin: 0 auto;
+    padding: 12mm 11mm; font-size: 11.5px; line-height: 1.45;
+    box-shadow: 0 14px 40px -20px rgba(0,0,0,.65);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .doc * { box-sizing: border-box; }
+  .doc .d-top { display: flex; align-items: flex-end; gap: 10px; border-bottom: 2px solid #111; padding-bottom: 7px; }
+  .doc .d-brand { font-size: 18px; font-weight: 800; letter-spacing: .3em; text-indent: .3em; }
+  .doc .d-kind { margin-left: auto; font-size: 15px; font-weight: 800; letter-spacing: .08em; }
+  .doc .d-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; color: #555; padding: 6px 1px 10px; }
+  .doc h4 { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #333; margin: 13px 0 5px; }
+  .doc table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .doc th, .doc td { border: 1px solid #b8b8b8; padding: 5px 6px; vertical-align: top; word-break: break-all; }
+  .doc th { background: #f1f1f1; font-weight: 800; text-align: left; }
+  .doc td.num, .doc th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .doc td.c, .doc th.c { text-align: center; }
+  .doc .d-dim { color: #999; }
+  .doc .chips { display: flex; flex-wrap: wrap; gap: 6px 16px; border: 1px solid #b8b8b8; padding: 7px 9px; }
+  .doc .chip { font-size: 11.5px; }
+  .doc .chip.done { font-weight: 800; color: #0f5f2a; }
+  .doc .memo { border: 1px solid #b8b8b8; padding: 7px 9px; min-height: 44px; white-space: pre-wrap; font-size: 11.5px; }
+  .doc .d-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .doc .d-thumbs figure { margin: 0; border: 1px solid #b8b8b8; overflow: hidden; }
+  .doc .d-thumbs img { width: 100%; height: 26mm; object-fit: cover; display: block; background: #f4f4f4; }
+  .doc .d-thumbs figcaption { font-size: 9.5px; padding: 2px 4px; border-top: 1px solid #ddd; color: #555; text-align: center; }
+  .doc .d-parties th.lbl { width: 13%; }
+  .doc .totbox { margin-top: 8px; display: flex; justify-content: flex-end; }
+  .doc .totbox table { width: 64%; }
+  .doc .totbox tr.grand th, .doc .totbox tr.grand td { background: #f1f1f1; font-size: 12.5px; }
+  .doc .d-foot { margin-top: 12px; border-top: 1px solid #ccc; padding-top: 7px; font-size: 10.5px; color: #444; display: flex; justify-content: space-between; gap: 10px; }
+
+  @media print {
+    @page { size: A4; margin: 11mm 10mm; }
+    html, body { background: #fff !important; }
+    body { padding: 0 !important; }
+    body.print-mode > *:not(#printWrap) { display: none !important; }
+    .printwrap { position: static !important; inset: auto; background: #fff; overflow: visible; display: block !important; }
+    .ps-bar, .ps-tabs, .ps-acts { display: none !important; }
+    .ps-scroll { padding: 0 !important; }
+    .ps-pane { max-width: none; }
+    .ps-pane[hidden] { display: none !important; }
+    .doc { box-shadow: none; padding: 0; max-width: none; font-size: 10.5px; }
+    .doc .d-thumbs img { height: 22mm; }
+    .doc table, .doc tr { page-break-inside: avoid; }
+  }
+
   @media (min-width: 640px) {
     .seg button { font-size: 12.5px; }
   }
@@ -529,6 +621,24 @@
   </div>
 </div>
 
+<!-- ============ A4 작업표 · 거래명세서 ============ -->
+<div class="printwrap" id="printWrap" hidden>
+  <div class="ps-bar">
+    <div class="ps-tabs">
+      <button type="button" data-ptab="work" class="on">현장 작업표</button>
+      <button type="button" data-ptab="inv">거래명세서</button>
+    </div>
+    <div class="ps-acts">
+      <button type="button" class="btn green" id="psPrint">🖨️ 인쇄 / PDF 저장</button>
+      <button type="button" class="btn" id="psClose">닫기</button>
+    </div>
+  </div>
+  <div class="ps-scroll">
+    <div class="ps-pane" id="psWork"></div>
+    <div class="ps-pane" id="psInv" hidden></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -551,6 +661,11 @@
   var PAYMENTS = ["미결제", "입금대기", "결제완료"];
   var VER_LABEL = { v1: "1차 시안", v2: "수정 시안", v3: "수정 시안 2", final: "최종 시안" };
 
+  /* 회사·계좌 정보 (카톡 멘트 · 거래명세서에 쓰임) */
+  var ACCOUNT_TEXT = "농협은행 351-1321-4350-73 (예금주: 이선록)";
+  var BIZ_TEL = "010-5196-1112";
+  var BIZ_MAIL = "smd3333@naver.com";
+
   var TOKEN = "";
   var ORDERS = [];
   var STAGES_FROM_FILE = STAGES;
@@ -561,6 +676,9 @@
   var query = "";
   var saving = false;
   var loading = false;
+  var doneOpen = false;          // 📦 완료함 펼침 상태 유지
+  var printOrder = null;         // 🖨️ 미리보기 중인 주문
+  var printTab = "work";         // work | inv
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -569,6 +687,34 @@
     });
   }
   function money(n) { n = Number(n) || 0; return n > 0 ? n.toLocaleString("ko-KR") + "원" : "-"; }
+  function won0(n) { n = Number(n) || 0; return n.toLocaleString("ko-KR") + "원"; }
+  /* 출고 완료(마지막 단계)이면서 결제완료인 주문 = 완료함 */
+  function isDone(o) { return o.stage >= 4 && o.payment === "결제완료"; }
+  function orderTotal(o) {
+    var t = calcTotals(o.items);
+    if (t.total > 0) return t.total;
+    return Number(o.total) || 0;
+  }
+  function clientTitle(o) {
+    var c = String(o.client || "").trim() || "고객";
+    return /님$/.test(c) ? c : c + " 담당자님";
+  }
+  function dueText(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(String(v || ""));
+    if (!m) return String(v || "");
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var out = Number(m[2]) + ". " + Number(m[3]) + ". (" + "일월화수목금토".charAt(d.getDay()) + ")";
+    if (m[4]) out += " " + m[4] + ":" + m[5];
+    return out;
+  }
+  function todayText() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + ". " + (d.getUTCMonth() + 1) + ". " + d.getUTCDate() + ".";
+  }
+  function dash(v) {
+    v = String(v == null ? "" : v).trim();
+    return v ? esc(v) : '<span class="d-dim">—</span>';
+  }
   function kstNow() {
     var d = new Date(Date.now() + 9 * 3600 * 1000);
     return d.toISOString().slice(0, 19) + "+09:00";
@@ -688,6 +834,7 @@
   }
   function showGate() {
     unlocked = false;
+    if (!$("printWrap").hidden) closePrint();
     ["appTop", "appMain", "appBar"].forEach(function (id) { $(id).hidden = true; });
     $("gate").hidden = false;
     document.body.classList.add("locked");
@@ -991,11 +1138,15 @@
     var active = ORDERS.filter(function (o) { return o.stage < 4; }).length;
     var done = ORDERS.filter(function (o) { return o.stage >= 4; }).length;
     var unpaid = ORDERS.filter(function (o) { return o.payment !== "결제완료"; }).length;
+    function box(n, label, key, hot) {
+      return '<div class="sum' + (hot ? " hot" : "") + (filter === key ? " sel" : "") + '" data-sum="' + key + '">' +
+        "<b>" + n + "</b><span>" + label + "</span></div>";
+    }
     $("summary").innerHTML =
-      '<div class="sum"><b>' + ORDERS.length + '</b><span>전체</span></div>' +
-      '<div class="sum"><b>' + active + '</b><span>진행중</span></div>' +
-      '<div class="sum"><b>' + done + '</b><span>완료</span></div>' +
-      '<div class="sum' + (unpaid ? " hot" : "") + '"><b>' + unpaid + '</b><span>결제미완료</span></div>';
+      box(ORDERS.length, "전체", "all") +
+      box(active, "진행중", "active") +
+      box(done, "완료", "done") +
+      box(unpaid, "결제미완료", "unpaid", !!unpaid);
   }
 
   function thumbHtml(o, d, idx) {
@@ -1093,9 +1244,16 @@
       '<p class="upstatus" data-role="upstatus" hidden></p>' +
       '<span class="hintline">긴 변 900px JPEG로 줄여 올리고, 올리는 즉시 GitHub에 저장됩니다.</span>' +
       "</div>" +
+      '<div class="grp"><div class="glabel">카톡 멘트 <span class="cnt" style="color:var(--muted);letter-spacing:0">버튼을 누르면 바로 복사</span></div>' +
+      '<div class="kakao-row">' +
+      '<button type="button" data-act="kakao" data-kind="design">💬 시안 안내</button>' +
+      '<button type="button" data-act="kakao" data-kind="pay">💸 입금 안내</button>' +
+      '<button type="button" data-act="kakao" data-kind="ship">🚚 출고 안내</button>' +
+      "</div></div>" +
       '<div class="grp links">' +
       '<button type="button" class="primary" data-act="link">🔗 손님 링크 복사</button>' +
       '<button type="button" data-act="notify">📋 손님 안내 문구 복사</button>' +
+      '<button type="button" data-act="print">🖨️ 작업표/명세서</button>' +
       '<a href="' + esc(shareUrl(o)) + '" target="_blank" rel="noopener">손님 화면 열기</a>' +
       '<span class="slug-line">' + esc(shareUrl(o)) + "</span>" +
       "</div>" +
@@ -1126,6 +1284,13 @@
       "</button>" + (open ? bodyHtml(o) : "") + "</article>";
   }
 
+  function doneSectionHtml(list) {
+    return '<details class="donebox" id="doneBox"' + (doneOpen ? " open" : "") + ">" +
+      '<summary><span>📦 완료함 <span class="n">(' + list.length + '건)</span></span>' +
+      '<span class="dw">출고 완료 · 결제완료</span></summary>' +
+      '<div class="donegrid">' + list.map(cardHtml).join("") + "</div></details>";
+  }
+
   function renderList() {
     var items = visibleOrders();
     if (!ORDERS.length) {
@@ -1136,7 +1301,24 @@
       $("list").innerHTML = '<p class="empty">조건에 맞는 발주 건이 없습니다.<br />검색어나 필터를 바꿔 보세요.</p>';
       return;
     }
-    $("list").innerHTML = items.map(cardHtml).join("");
+    // 기본(전체·검색 없음) 화면에서만 완료 주문을 아래 📦 완료함으로 접어 둔다.
+    // 검색어가 있으면 완료 주문도 바로 보이도록 위 목록에 함께 보여 준다.
+    var split = filter === "all" && !query.trim();
+    var doneItems = split ? items.filter(isDone) : [];
+    var mainItems = split ? items.filter(function (o) { return !isDone(o); }) : items;
+    var html = mainItems.length
+      ? mainItems.map(cardHtml).join("")
+      : '<p class="empty">진행 중인 주문이 없습니다. 아래 <b>📦 완료함</b>에서 완료된 주문을 볼 수 있습니다.</p>';
+    if (doneItems.length) html += doneSectionHtml(doneItems);
+    $("list").innerHTML = html;
+  }
+  function setFilter(f) {
+    filter = f;
+    Array.prototype.forEach.call($("filters").children, function (x) {
+      x.classList.toggle("on", x.getAttribute("data-filter") === f);
+    });
+    renderList();
+    updateSummary();
   }
   function render() { renderList(); updateSummary(); updateDirty(); }
 
@@ -1153,6 +1335,178 @@
     for (var i = 0; i < ORDERS.length; i++) if (ORDERS[i].slug === slug) return ORDERS[i];
     return null;
   }
+
+  /* ------------------------------------------------------------------ 카톡 멘트 복사 */
+  function kakaoText(o, kind) {
+    var who = String(o.honorific || "").trim() || clientTitle(o);
+    var url = shareUrl(o);
+    var total = orderTotal(o);
+    var lines = [];
+    if (kind === "design") {
+      lines.push("[세문당] " + who + ", 시안 보내드립니다.", "");
+      lines.push("· 품목: " + (o.title || "-"));
+      if (o.spec) lines.push("· 규격: " + o.spec);
+      if (total) lines.push("· 금액: " + won0(total) + " (VAT 포함)");
+      lines.push("");
+      lines.push("아래 링크에서 시안을 확인해 주세요.");
+      lines.push("수정할 부분이 있으면 [수정 요청]에 남겨 주시고,");
+      lines.push("이상 없으면 [시안 확정]을 눌러 주시면 바로 제작에 들어갑니다.");
+      lines.push("", url);
+    } else if (kind === "pay") {
+      lines.push("[세문당] " + who + ", 주문 접수되었습니다. 감사합니다.", "");
+      lines.push("· 품목: " + (o.title || "-"));
+      lines.push(total ? "· 총액: " + won0(total) + " (VAT 포함)" : "· 금액: 담당자가 확인 후 안내드립니다.");
+      lines.push("", "입금 계좌: " + ACCOUNT_TEXT, "");
+      lines.push("입금하신 뒤 이 톡에 알려 주시면 확인하고 바로 제작을 시작하겠습니다.");
+      lines.push("진행 상황은 아래 링크에서 보실 수 있습니다.", url);
+    } else {
+      lines.push("[세문당] " + who + ", 주문하신 " + (o.title || "제작물") + " 출고했습니다.", "");
+      lines.push("· 품목: " + (o.title || "-"));
+      if (o.shipMethod) lines.push("· 수령 방법: " + o.shipMethod);
+      lines.push("· 송장번호: " + (o.tracking ? o.tracking : "발송 후 따로 안내드립니다"));
+      lines.push("", "아래 링크에서 배송 조회와 진행 상황을 보실 수 있습니다.", url);
+      lines.push("", "받으신 물건에 문제가 있으면 이 톡으로 알려 주세요. 감사합니다.");
+    }
+    return lines.join("\n");
+  }
+  function kakaoCopy(o, kind) {
+    var label = kind === "design" ? "시안 안내" : kind === "pay" ? "입금 안내" : "출고 안내";
+    copyText(kakaoText(o, kind), function () {
+      toast("💬 " + label + " 멘트를 복사했어요. 카톡에 붙여 넣으세요.", 3000);
+    });
+  }
+
+  /* ------------------------------------------------------------------ A4 작업표 · 거래명세서 */
+  function qtyText(o) {
+    if (o.qty) return o.qty;
+    var parts = (o.items || []).filter(function (it) { return Number(it.qty) > 0; }).map(function (it) {
+      return Number(it.qty).toLocaleString("ko-KR") + (it.unit || "");
+    });
+    return parts.join(", ");
+  }
+  function chipsHtml(list, empty) {
+    if (!list || !list.length) return '<p class="d-dim" style="margin:0">' + empty + "</p>";
+    return '<div class="chips">' + list.map(function (c) {
+      return '<span class="chip' + (c.done ? " done" : "") + '">' + (c.done ? "☑" : "☐") + " " + esc(c.name) + "</span>";
+    }).join("") + "</div>";
+  }
+
+  function workSheetHtml(o) {
+    var items = o.items || [];
+    var rows = items.map(function (it, i) {
+      return '<tr><td class="c">' + (i + 1) + "</td><td>" + dash(it.name) + "</td><td>" + dash(it.spec) +
+        '</td><td class="num">' + (Number(it.qty) ? Number(it.qty).toLocaleString("ko-KR") : "") +
+        "</td><td>" + dash(it.unit) + "</td></tr>";
+    }).join("");
+    if (!rows) rows = '<tr><td colspan="5" class="c d-dim">품목이 없습니다.</td></tr>';
+
+    var p = o.processes || {};
+    var fins = p.finishes || [];
+    var checks = p.shipChecks || [];
+    var thumbs = (o.designs || []).length
+      ? '<div class="d-thumbs">' + o.designs.map(function (d) {
+          return '<figure><img src="./' + esc(d.path) + '" alt="" /><figcaption>' + esc(VER_LABEL[d.ver] || d.ver) + "</figcaption></figure>";
+        }).join("") + "</div>"
+      : '<p class="d-dim" style="margin:0">시안 사진 없음</p>';
+    var stageLabel = STAGES_FROM_FILE[o.stage] || STAGES[o.stage] || "";
+
+    return '<div class="doc">' +
+      '<div class="d-top"><span class="d-brand">세문당</span><span class="d-kind">현장 작업표</span></div>' +
+      '<div class="d-sub"><span>주문 ' + esc(o.slug) + '</span><span>출력일 ' + todayText() + " · " + esc(stageLabel) + " · " + esc(o.payment) + "</span></div>" +
+      '<table><colgroup><col style="width:15%"><col style="width:35%"><col style="width:15%"><col style="width:35%"></colgroup>' +
+      '<tr><th>업체명</th><td colspan="3"><b>' + dash(o.client) + "</b></td></tr>" +
+      '<tr><th>품목</th><td colspan="3"><b>' + dash(o.title) + "</b></td></tr>" +
+      '<tr><th>규격</th><td>' + dash(o.spec) + '</td><th>수량</th><td>' + dash(qtyText(o)) + "</td></tr>" +
+      '<tr><th>납기</th><td>' + dash(dueText(o.due)) + '</td><th>수령 방법</th><td>' + dash(o.shipMethod) + "</td></tr>" +
+      (o.phone ? '<tr><th>연락처</th><td colspan="3">' + esc(o.phone) + "</td></tr>" : "") +
+      "</table>" +
+      "<h4>품목 상세</h4>" +
+      '<table class="items"><colgroup><col style="width:7%"><col style="width:38%"><col style="width:35%"><col style="width:12%"><col style="width:8%"></colgroup>' +
+      '<thead><tr><th class="c">No</th><th>품목명</th><th>규격</th><th class="num">수량</th><th class="c">단위</th></tr></thead>' +
+      "<tbody>" + rows + "</tbody></table>" +
+      "<h4>후가공</h4>" + chipsHtml(fins, "후가공 없음") +
+      "<h4>배송 체크</h4>" + chipsHtml(checks, "배송 체크 항목 없음") +
+      (o.tracking ? '<p style="margin:5px 0 0"><b>송장</b> ' + esc(o.tracking) + "</p>" : "") +
+      "<h4>메모</h4>" +
+      '<div class="memo">' + (o.memo ? esc(o.memo) : '<span class="d-dim">—</span>') + "</div>" +
+      (o.note ? '<p style="margin:6px 0 0"><b>손님 요청·안내</b> ' + esc(o.note) + "</p>" : "") +
+      "<h4>시안 썸네일</h4>" + thumbs +
+      '<div class="d-foot"><span>세문당 · ' + BIZ_TEL + "</span><span>" + esc(o.slug) + "</span></div>" +
+      "</div>";
+  }
+
+  function invoiceHtml(o) {
+    var t = calcTotals(o.items);
+    var supply = t.total ? t.supply : (Number(o.supply) || 0);
+    var vat = t.total ? t.vat : (Number(o.vat) || 0);
+    var total = t.total ? t.total : (Number(o.total) || 0);
+    var items = o.items || [];
+    var rows = items.map(function (it, i) {
+      var q = Number(it.qty) || 0, pr = Number(it.price) || 0, amt = q * pr;
+      return '<tr><td class="c">' + (i + 1) + "</td><td>" + dash(it.name) + "</td><td>" + dash(it.spec) +
+        '</td><td class="num">' + (q ? q.toLocaleString("ko-KR") + (it.unit || "") : "") +
+        '</td><td class="num">' + (pr ? pr.toLocaleString("ko-KR") : "") +
+        '</td><td class="num">' + (amt ? amt.toLocaleString("ko-KR") : "") + "</td></tr>";
+    }).join("");
+    if (!rows) rows = '<tr><td colspan="6" class="c d-dim">품목이 없습니다.</td></tr>';
+
+    return '<div class="doc">' +
+      '<div class="d-top"><span class="d-brand">세문당</span><span class="d-kind">거래명세서</span></div>' +
+      '<div class="d-sub"><span>작성일 ' + todayText() + '</span><span>주문 ' + esc(o.slug) + "</span></div>" +
+      '<table class="d-parties"><colgroup><col style="width:13%"><col style="width:37%"><col style="width:13%"><col style="width:37%"></colgroup>' +
+      '<tr><th class="lbl">공급자</th><td><b>세문당</b><br />' + BIZ_TEL + " · " + BIZ_MAIL + "<br />입금계좌 " + ACCOUNT_TEXT + "</td>" +
+      '<th class="lbl">공급받는자</th><td><b>' + dash(o.client) + "</b>" + (o.phone ? "<br />" + esc(o.phone) : "") + "<br />" + dash(o.title) + "</td></tr>" +
+      "</table>" +
+      "<h4>품목</h4>" +
+      '<table class="items"><colgroup><col style="width:6%"><col style="width:30%"><col style="width:24%"><col style="width:14%"><col style="width:13%"><col style="width:13%"></colgroup>' +
+      '<thead><tr><th class="c">No</th><th>품목</th><th>규격</th><th class="num">수량</th><th class="num">단가 (원)</th><th class="num">금액 (원)</th></tr></thead>' +
+      "<tbody>" + rows + "</tbody></table>" +
+      '<div class="totbox"><table><colgroup><col style="width:58%"><col style="width:42%"></colgroup><tbody>' +
+      '<tr><th>공급가액</th><td class="num">' + won0(supply) + "</td></tr>" +
+      '<tr><th>부가세 (VAT 10%)</th><td class="num">' + won0(vat) + "</td></tr>" +
+      '<tr class="grand"><th>합계금액</th><td class="num"><b>' + won0(total) + "</b></td></tr>" +
+      "</tbody></table></div>" +
+      '<div class="d-foot"><span>입금 계좌: ' + ACCOUNT_TEXT + "</span><span>합계금액은 VAT 포함입니다.</span></div>" +
+      "</div>";
+  }
+
+  function drawPrint() {
+    var o = printOrder;
+    if (!o) return;
+    $("psWork").innerHTML = workSheetHtml(o);
+    $("psInv").innerHTML = invoiceHtml(o);
+    $("psWork").hidden = printTab !== "work";
+    $("psInv").hidden = printTab !== "inv";
+    Array.prototype.forEach.call(document.querySelectorAll("#printWrap [data-ptab]"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-ptab") === printTab);
+    });
+  }
+  function openPrint(o) {
+    printOrder = o;
+    printTab = "work";
+    drawPrint();
+    $("printWrap").hidden = false;
+    document.body.classList.add("ps-open", "print-mode");
+  }
+  function closePrint() {
+    $("printWrap").hidden = true;
+    document.body.classList.remove("ps-open", "print-mode");
+    printOrder = null;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#printWrap [data-ptab]"), function (b) {
+    b.addEventListener("click", function () {
+      printTab = b.getAttribute("data-ptab");
+      drawPrint();
+    });
+  });
+  $("psPrint").addEventListener("click", function () { window.print(); });
+  $("psClose").addEventListener("click", closePrint);
+  $("printWrap").addEventListener("click", function (e) {
+    if (e.target === e.currentTarget) closePrint();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("printWrap").hidden) closePrint();
+  });
 
   /* ------------------------------------------------------------------ 카드 조작 */
   $("list").addEventListener("click", function (e) {
@@ -1173,15 +1527,25 @@
     if (act === "stage") {
       var v = Number(btn.getAttribute("data-v"));
       if (v === o.stage) return;
+      var wasDone = isDone(o);
       o.stage = v;
-      rerenderCard(slug);
+      if (isDone(o) !== wasDone) render(); else rerenderCard(slug);
       return;
     }
     if (act === "payment") {
       var p = btn.getAttribute("data-v");
       if (p === o.payment) return;
+      var wasDone2 = isDone(o);
       o.payment = p;
-      rerenderCard(slug);
+      if (isDone(o) !== wasDone2) render(); else rerenderCard(slug);
+      return;
+    }
+    if (act === "kakao") {
+      kakaoCopy(o, btn.getAttribute("data-kind"));
+      return;
+    }
+    if (act === "print") {
+      openPrint(o);
       return;
     }
     if (act === "link") {
@@ -1390,12 +1754,18 @@
   $("filters").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-filter]");
     if (!b) return;
-    filter = b.getAttribute("data-filter");
-    Array.prototype.forEach.call($("filters").children, function (x) {
-      x.classList.toggle("on", x === b);
-    });
-    renderList();
+    setFilter(b.getAttribute("data-filter"));
   });
+  // 상단 요약 숫자도 탭처럼 누를 수 있게 (완료 → 완료 주문 바로 보기)
+  $("summary").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-sum]");
+    if (!b) return;
+    setFilter(b.getAttribute("data-sum"));
+  });
+  // 📦 완료함 펼침 상태 기억
+  $("list").addEventListener("toggle", function (e) {
+    if (e.target && e.target.id === "doneBox") doneOpen = e.target.open;
+  }, true);
 
   /* ------------------------------------------------------------------ 시트 */
   function openSheet(id) {

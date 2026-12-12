@@ -523,9 +523,9 @@
     text-transform: uppercase; color: #0b0b0b;
   }
   .mdoc .m-no { margin-top: 8px; font-size: 9.5px; color: #8c8c8c; letter-spacing: .05em; }
-  .mdoc .m-brand { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: none; }
-  .mdoc .m-brand svg { display: block; width: 27px; height: 19px; }
-  .mdoc .m-brand .wm { font-size: 12.5px; font-weight: 800; letter-spacing: .3em; text-indent: .3em; white-space: nowrap; }
+  .mdoc .m-brand { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; }
+  .mdoc .m-brand svg { display: block; width: 9.5mm; height: 9.5mm; }
+  .mdoc .m-brand .wm { font-size: 14px; font-weight: 800; letter-spacing: .3em; text-indent: .3em; white-space: nowrap; line-height: 1.1; }
 
   .mdoc .m-meta { margin-top: 13mm; }
   .mdoc .m-meta .mgrp { margin-bottom: 4.5mm; }
@@ -1712,22 +1712,21 @@
   }
 
   /* ---- 모던 A4 견적서 · 거래명세서 공통 조각 ---- */
-  var BRAND_SVG = '<svg viewBox="0 0 26 22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<rect x="1" y="4.2" width="14.6" height="17" rx="1.3" fill="#111" opacity=".2"/>' +
-    '<rect x="5.2" y="2.1" width="14.6" height="17" rx="1.3" fill="#111" opacity=".45"/>' +
-    '<rect x="9.4" y="0" width="14.6" height="17" rx="1.3" fill="#111"/>' +
-    '<rect x="12.6" y="4.4" width="8.2" height="1.5" rx=".7" fill="#fff" opacity=".85"/>' +
-    '<rect x="12.6" y="7.6" width="5.6" height="1.5" rx=".7" fill="#fff" opacity=".85"/>' +
+  var BRAND_SVG = '<svg viewBox="0 0 26 26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<rect x="1.3" y="1.3" width="23.4" height="23.4" rx="3.4" fill="none" stroke="#111" stroke-width="2.4"/>' +
+    '<rect x="6.1" y="7.1" width="13.8" height="2.3" fill="#111"/>' +
+    '<rect x="6.1" y="11.85" width="13.8" height="2.3" fill="#111" opacity=".5"/>' +
+    '<rect x="6.1" y="16.6" width="8.6" height="2.3" fill="#111" opacity=".28"/>' +
     "</svg>";
   var SEAL_SVG = '<svg class="seal" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<g transform="rotate(-5 50 50)">' +
-    '<circle cx="50" cy="50" r="45.5" fill="none" stroke="#bf2c2c" stroke-width="4.4"/>' +
-    '<circle cx="50" cy="50" r="38" fill="none" stroke="#bf2c2c" stroke-width="1.3" opacity=".8"/>' +
+    '<g transform="rotate(-3 50 50)">' +
+    '<circle cx="50" cy="50" r="46.5" fill="none" stroke="#bf2c2c" stroke-width="4"/>' +
+    '<circle cx="50" cy="50" r="39.5" fill="none" stroke="#bf2c2c" stroke-width="1" opacity=".55"/>' +
     '<g fill="#bf2c2c" font-family="\u0027Nanum Myeongjo\u0027,\u0027Batang\u0027,\u0027Apple SD Gothic Neo\u0027,serif" font-weight="700" text-anchor="middle">' +
-    '<text x="35.5" y="43" font-size="24">세</text>' +
-    '<text x="64.5" y="43" font-size="24">문</text>' +
-    '<text x="35.5" y="74" font-size="24">당</text>' +
-    '<text x="64.5" y="74" font-size="24">인</text>' +
+    '<text x="36" y="43" font-size="20">세</text>' +
+    '<text x="64" y="43" font-size="20">문</text>' +
+    '<text x="36" y="73" font-size="20">당</text>' +
+    '<text x="64" y="73" font-size="20">인</text>' +
     "</g></g></svg>";
 
   function pad2n(n) { n = Number(n) || 0; return (n < 10 ? "0" : "") + n; }

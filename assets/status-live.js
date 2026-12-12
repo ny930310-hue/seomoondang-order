@@ -378,7 +378,7 @@
     var LS = "smd_design_confirm_" + o.slug;
     var cfm = lsGet(LS, null);
     var t = totalsOf(o);
-    var summary = "발주 내역: 총 " + (t.total ? money(t.total) : "금액 미정") + " · 결제상태 " + (o.payment || "-") +
+    var summary = "발주 내역: 총 " + (t.total ? money(t.total) : "금액 미정") + " · 결제 " + (PAY_TEXT[payState(o)] || o.payment || "-") +
       " · 확정 내용은 세문당(smd3333@naver.com)으로 바로 메일 발송됩니다.";
     box.innerHTML =
       "<h2>✅ 시안 · 발주 최종 확정</h2>" +

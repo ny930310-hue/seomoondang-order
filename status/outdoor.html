@@ -556,6 +556,7 @@
   var panels = Array.prototype.slice.call(document.querySelectorAll(".ver-panel"));
   var shots = Array.prototype.slice.call(document.querySelectorAll(".shot"));
   var currentLabel = tabs.length ? (tabs[0].getAttribute("data-label") || "시안") : "시안";
+  function labelNow() { return window.SMD_DESIGN_LABEL || currentLabel; }
 
   tabs.forEach(function (t) {
     t.addEventListener("click", function () {
@@ -647,7 +648,7 @@
     histEl.innerHTML = "<h3>이 브라우저에 남긴 코멘트 이력</h3>" + rows.join("");
   }
   function commentText(at, text) {
-    return "[세문당 시안 수정 요청]\n업체: " + CUSTOMER + "\n시안: " + currentLabel +
+    return "[세문당 시안 수정 요청]\n업체: " + CUSTOMER + "\n시안: " + labelNow() +
       "\n작성: " + at + "\n코멘트: " + text;
   }
 
@@ -659,7 +660,7 @@
         ta.focus();
         return;
       }
-      var at = stamp(), version = currentLabel, label = sendBtn.textContent;
+      var at = stamp(), version = labelNow(), label = sendBtn.textContent;
       sendBtn.disabled = true;
       sendBtn.textContent = "보내는 중…";
       msg("세문당으로 코멘트를 보내는 중입니다…", "info");
@@ -693,7 +694,7 @@
         ta.focus();
         return;
       }
-      var at = stamp(), version = currentLabel;
+      var at = stamp(), version = labelNow();
       copyText(commentText(at, text), function () {
         msg("📋 코멘트를 복사했어요. 카톡·문자에 붙여 넣어 보내 주세요.", "ok");
         saveComment({ at: at, version: version, text: text, sent: false });
@@ -812,5 +813,7 @@
   });
 })();
 </script>
+<script>window.SMD_SLUG = "outdoor";</script>
+<script src="../assets/status-live.js" defer></script>
 </body>
 </html>

@@ -1050,6 +1050,36 @@
         return null;
       }
 
+      /* 진행 정보(data/orders.json)를 읽어 새로 추가된 거래처도 찾습니다.
+         해시표에 없는 이름은 이 목록에서 업체명·품목으로 맞춰 봅니다. */
+      var ORDERS = null;
+      function loadOrders() {
+        if (ORDERS) return Promise.resolve(ORDERS);
+        return fetch("./data/orders.json?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : { orders: [] }; })
+          .then(function (d) { ORDERS = d.orders || []; return ORDERS; })
+          .catch(function () { ORDERS = []; return ORDERS; });
+      }
+      function matchOrder(raw) {
+        var n = norm(raw);
+        if (!n || n.length < 2 || !ORDERS) return null;
+        for (var i = 0; i < ORDERS.length; i++) {
+          var o = ORDERS[i];
+          var keys = [o.client, o.title].concat(o.lookupKeys || []);
+          for (var j = 0; j < keys.length; j++) {
+            var k = norm(keys[j]);
+            if (!k || k.length < 2) continue;
+            if (k === n || k.indexOf(n) >= 0 || n.indexOf(k) >= 0) return o;
+          }
+        }
+        return null;
+      }
+      function pageOf(order, slug) {
+        if (order && order.page) return "./" + order.page;
+        if (order) return "./status/view.html?id=" + encodeURIComponent(order.slug);
+        return "./status/" + slug + ".html";
+      }
+
       form.addEventListener("submit", function (ev) {
         ev.preventDefault();
         var raw = input.value.trim();
@@ -1058,13 +1088,20 @@
           input.focus();
           return;
         }
+        say("조회 중…", "info");
         var slug = findSlug(raw);
-        if (!slug) {
-          say("일치하는 주문이 없습니다. 업체명을 다시 확인하거나 세문당으로 문의해 주세요. (010-5196-1112)", "err");
-          return;
-        }
-        say("진행상태 페이지로 이동합니다…", "info");
-        window.location.href = "./status/" + slug + ".html";
+        loadOrders().then(function () {
+          var order = matchOrder(raw);
+          if (!slug && !order) {
+            say("일치하는 주문이 없습니다. 업체명을 다시 확인하거나 세문당으로 문의해 주세요. (010-5196-1112)", "err");
+            return;
+          }
+          if (!order && slug) {
+            for (var i = 0; i < ORDERS.length; i++) if (ORDERS[i].slug === slug) { order = ORDERS[i]; break; }
+          }
+          say("진행상태 페이지로 이동합니다…", "info");
+          window.location.href = pageOf(order, slug);
+        });
       });
     })();
   </script>

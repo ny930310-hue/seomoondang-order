@@ -1,0 +1,219 @@
+{
+  "version": 2,
+  "updatedAt": "2026-12-12T21:30:00+09:00",
+  "stages": ["접수", "제작 중", "후가공 진행", "출고 준비", "출고 완료"],
+  "orders": [
+    {
+      "slug": "bonbit",
+      "client": "본빛네이처예술교육원",
+      "honorific": "본빛네이처예술교육원 담당자님",
+      "title": "상장",
+      "spec": "상장 용지 · 케이스 포함",
+      "qty": "",
+      "due": "2026-12-14T09:00",
+      "created": "2026-12-12",
+      "stage": 3,
+      "payment": "결제완료",
+      "amount": 0,
+      "memo": "",
+      "note": "상장 + 상장케이스 완충 포장 후 택배 발송",
+      "shipMethod": "택배",
+      "tracking": "",
+      "items": [
+        { "name": "상장", "spec": "상장 용지 · 케이스 포함", "qty": 1, "unit": "건", "price": 0 }
+      ],
+      "supply": 0,
+      "vat": 0,
+      "total": 0,
+      "designs": [],
+      "page": "status/bonbit.html",
+      "lookupKeys": ["본빛"],
+      "processes": {
+        "finishes": [
+          { "name": "재단", "done": false },
+          { "name": "케이스 조립", "done": false }
+        ],
+        "shipChecks": [
+          { "name": "수량·오탈자 검수", "done": false },
+          { "name": "포장 완료", "done": false },
+          { "name": "송장·배송지 확인", "done": false }
+        ]
+      },
+      "updatedAt": "2026-12-12T21:30:00+09:00"
+    },
+    {
+      "slug": "alpha",
+      "client": "알파 병영",
+      "honorific": "알파 병영 담당자님",
+      "title": "알파 병영 스티커",
+      "spec": "스티커 제작",
+      "qty": "",
+      "due": "",
+      "created": "2026-12-12",
+      "stage": 1,
+      "payment": "미결제",
+      "amount": 0,
+      "memo": "단가·수량 확정 전 (작업 보드 금액 미입력)",
+      "note": "스티커 전량 박스 포장",
+      "shipMethod": "택배",
+      "tracking": "",
+      "items": [
+        { "name": "알파 병영 스티커", "spec": "스티커 제작", "qty": 1, "unit": "건", "price": 0 }
+      ],
+      "supply": 0,
+      "vat": 0,
+      "total": 0,
+      "designs": [],
+      "page": "status/alpha.html",
+      "lookupKeys": ["알파"],
+      "processes": {
+        "finishes": [
+          { "name": "코팅", "done": false },
+          { "name": "도무송(칼선)", "done": false }
+        ],
+        "shipChecks": [
+          { "name": "수량·규격 검수", "done": false },
+          { "name": "포장 완료", "done": false },
+          { "name": "송장·수령인 확인", "done": false }
+        ]
+      },
+      "updatedAt": "2026-12-12T21:30:00+09:00"
+    },
+    {
+      "slug": "ilsung",
+      "client": "일성하이스코",
+      "honorific": "일성하이스코 담당자님",
+      "title": "이중봉투 (축결혼·부의)",
+      "spec": "축결혼 500매 + 부의 500매",
+      "qty": "총 1,000매",
+      "due": "2026-12-16T18:00",
+      "created": "2026-12-12",
+      "stage": 1,
+      "payment": "미결제",
+      "amount": 0,
+      "memo": "",
+      "note": "축결혼 500매, 부의 500매 구분 포장",
+      "shipMethod": "택배",
+      "tracking": "",
+      "items": [
+        { "name": "이중봉투 (축결혼)", "spec": "축결혼용", "qty": 500, "unit": "매", "price": 0 },
+        { "name": "이중봉투 (부의)", "spec": "부의용", "qty": 500, "unit": "매", "price": 0 }
+      ],
+      "supply": 0,
+      "vat": 0,
+      "total": 0,
+      "designs": [],
+      "page": "status/ilsung.html",
+      "lookupKeys": ["일성"],
+      "processes": {
+        "finishes": [
+          { "name": "인쇄·재단", "done": false },
+          { "name": "접지·풀칠(봉투 가공)", "done": false }
+        ],
+        "shipChecks": [
+          { "name": "수량·문구 검수", "done": false },
+          { "name": "포장 완료", "done": false },
+          { "name": "송장·수령인 확인", "done": false }
+        ]
+      },
+      "updatedAt": "2026-12-12T21:30:00+09:00"
+    },
+    {
+      "slug": "outdoor",
+      "client": "옥외광고협회",
+      "honorific": "옥외광고협회 담당자님",
+      "title": "덧방용 제작물",
+      "spec": "덧방 작업용 출력물",
+      "qty": "",
+      "due": "2026-12-14T09:00",
+      "created": "2026-12-12",
+      "stage": 1,
+      "payment": "미결제",
+      "amount": 0,
+      "memo": "",
+      "note": "월요일 오전 옥외광고협회 방문 전달",
+      "shipMethod": "직접배송",
+      "tracking": "",
+      "items": [
+        { "name": "덧방용 제작물", "spec": "덧방 작업용 출력물", "qty": 1, "unit": "건", "price": 0 }
+      ],
+      "supply": 0,
+      "vat": 0,
+      "total": 0,
+      "designs": [],
+      "page": "status/outdoor.html",
+      "lookupKeys": ["옥외"],
+      "processes": {
+        "finishes": [{ "name": "출력·재단", "done": false }],
+        "shipChecks": [
+          { "name": "수량·규격 검수", "done": true },
+          { "name": "포장 완료", "done": true },
+          { "name": "방문 전달 품목 확인", "done": false }
+        ]
+      },
+      "updatedAt": "2026-12-12T21:30:00+09:00"
+    },
+    {
+      "slug": "poster",
+      "client": "일반손님",
+      "honorific": "고객님",
+      "title": "포스터 394×272 · 3장",
+      "spec": "포스터 출력 394×272",
+      "qty": "3장",
+      "due": "2026-12-12T13:00",
+      "created": "2026-12-12",
+      "stage": 0,
+      "payment": "결제완료",
+      "amount": 36000,
+      "memo": "작업 보드에서 옮긴 건 — 진행 단계 확인 후 단계 버튼을 눌러 주세요.",
+      "note": "",
+      "shipMethod": "",
+      "tracking": "",
+      "items": [
+        { "name": "포스터 394×272", "spec": "출력 3장", "qty": 3, "unit": "장", "price": 10909 }
+      ],
+      "supply": 32727,
+      "vat": 3273,
+      "total": 36000,
+      "designs": [],
+      "page": null,
+      "lookupKeys": ["포스터"],
+      "processes": { "finishes": [], "shipChecks": [] },
+      "updatedAt": "2026-12-12T21:30:00+09:00"
+    },
+    {
+      "slug": "donggu",
+      "client": "동구청",
+      "honorific": "동구청 담당자님",
+      "title": "동구청 전단지 A4 양면 4천매 2건 · 단면 5건 4천매",
+      "spec": "A4 전단지",
+      "qty": "",
+      "due": "",
+      "created": "2026-12-12",
+      "stage": 0,
+      "payment": "미결제",
+      "amount": 0,
+      "memo": "작업 보드에서 옮긴 건 — 수량·납기·금액 확인 필요.",
+      "note": "",
+      "shipMethod": "택배",
+      "tracking": "",
+      "items": [
+        {
+          "name": "동구청 전단지 A4",
+          "spec": "양면 4천매 2건 · 단면 5건 4천매",
+          "qty": 1,
+          "unit": "건",
+          "price": 0
+        }
+      ],
+      "supply": 0,
+      "vat": 0,
+      "total": 0,
+      "designs": [],
+      "page": null,
+      "lookupKeys": ["동구청", "동구"],
+      "processes": { "finishes": [], "shipChecks": [] },
+      "updatedAt": "2026-12-12T21:30:00+09:00"
+    }
+  ]
+}

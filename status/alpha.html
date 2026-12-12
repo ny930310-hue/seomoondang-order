@@ -335,6 +335,7 @@
     border-radius: 10px; padding: 10px 16px;
   }
   .btn-confirm:disabled { opacity: .45; cursor: default; }
+  .btn-confirm[hidden] { display: none; }
   .cfm-status { font-size: 13px; font-weight: 700; color: var(--muted); }
   .cfm-status.done {
     color: #15803d; background: #e8f5ec; border: 1px solid #c8e6d3;
@@ -483,7 +484,7 @@
   <footer>
     <a href="tel:01051961112">문의 전화 010-5196-1112</a>
     <span>·</span>
-    <span>안내 기준 2026-12-12 14:10</span>
+    <span>안내 기준 2026-12-12 14:13</span>
     <span class="stamp">SEOMOONDANG</span>
   </footer>
 </div>
@@ -719,6 +720,7 @@
       agree.disabled = true;
       cfmBtn.disabled = true;
       cfmBtn.textContent = "확정 완료";
+      cfmBtn.hidden = true;
       cfmSendWrap.hidden = false;
       if (cfm.sentAt) {
         cfmSendBtn.disabled = true;
@@ -730,6 +732,7 @@
       cfmStatus.className = "cfm-status";
       cfmBtn.disabled = !agree.checked;
       cfmBtn.textContent = "✅ 시안 확정하기";
+      cfmBtn.hidden = false;
       cfmSendWrap.hidden = true;
     }
   }

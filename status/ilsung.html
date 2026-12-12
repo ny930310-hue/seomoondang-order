@@ -335,6 +335,7 @@
     border-radius: 10px; padding: 10px 16px;
   }
   .btn-confirm:disabled { opacity: .45; cursor: default; }
+  .btn-confirm[hidden] { display: none; }
   .cfm-status { font-size: 13px; font-weight: 700; color: var(--muted); }
   .cfm-status.done {
     color: #15803d; background: #e8f5ec; border: 1px solid #c8e6d3;
@@ -431,7 +432,7 @@
 
     <section class="list-box" id="designBox">
       <h2>🎨 시안 확인 및 수정 요청</h2>
-<div class="ver-tabs" role="tablist"><button type="button" class="ver-tab is-on" role="tab" aria-selected="true" data-ver="v1" data-label="1차 시안">1차 시안<span class="ver-count">2</span></button><button type="button" class="ver-tab" role="tab" aria-selected="false" data-ver="v2" data-label="수정 시안">수정 시안<span class="ver-count">1</span></button></div><div class="ver-panels"><div class="ver-panel is-on" role="tabpanel" data-ver="v1"><div class="shot-grid"><button type="button" class="shot" data-src="../designs/ilsung/v1-1.jpg" data-label="1차 시안 1"><img src="../designs/ilsung/v1-1.jpg" alt="1차 시안 1" loading="lazy" /></button><button type="button" class="shot" data-src="../designs/ilsung/v1-2.jpg" data-label="1차 시안 2"><img src="../designs/ilsung/v1-2.jpg" alt="1차 시안 2" loading="lazy" /></button></div></div><div class="ver-panel" role="tabpanel" data-ver="v2"><div class="shot-grid"><button type="button" class="shot" data-src="../designs/ilsung/v2-1.jpg" data-label="수정 시안 1"><img src="../designs/ilsung/v2-1.jpg" alt="수정 시안 1" loading="lazy" /></button></div></div></div><p class="design-hint">사진을 누르면 크게 볼 수 있어요. 고칠 부분은 아래 <strong>수정 코멘트</strong>로 남겨 주세요.</p>
+<div class="design-empty"><p>🎨 시안 준비 중입니다. 등록되면 이곳에서 바로 확인하실 수 있어요.</p><p class="design-empty-sub">시안이 올라오면 버전별로 크게 보시고, 수정할 부분을 코멘트로 남겨 주세요.</p></div>
     </section>
 
     <section class="list-box" id="commentBox">
@@ -484,7 +485,7 @@
   <footer>
     <a href="tel:01051961112">문의 전화 010-5196-1112</a>
     <span>·</span>
-    <span>안내 기준 2026-12-12 14:10</span>
+    <span>안내 기준 2026-12-12 14:13</span>
     <span class="stamp">SEOMOONDANG</span>
   </footer>
 </div>
@@ -720,6 +721,7 @@
       agree.disabled = true;
       cfmBtn.disabled = true;
       cfmBtn.textContent = "확정 완료";
+      cfmBtn.hidden = true;
       cfmSendWrap.hidden = false;
       if (cfm.sentAt) {
         cfmSendBtn.disabled = true;
@@ -731,6 +733,7 @@
       cfmStatus.className = "cfm-status";
       cfmBtn.disabled = !agree.checked;
       cfmBtn.textContent = "✅ 시안 확정하기";
+      cfmBtn.hidden = false;
       cfmSendWrap.hidden = true;
     }
   }

@@ -218,7 +218,8 @@
       ".inv-sum .tot b{font-size:16px}",
       ".inv-undecided{font-size:13px;font-weight:700;color:var(--warn);background:var(--warn-soft);border:1px solid #f2ddba;border-radius:10px;padding:9px 11px;margin-top:10px}",
       ".inv-paym{margin-top:11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}",
-      ".inv-msg{font-size:12px;color:var(--muted);margin:11px 0 0}"
+      ".inv-msg{font-size:12px;color:var(--muted);margin:11px 0 0}",
+      "[hidden]{display:none !important}"
     ].join("\n");
     document.head.appendChild(st);
   }
@@ -367,7 +368,7 @@
     var LS = "smd_design_confirm_" + o.slug;
     var cfm = lsGet(LS, null);
     var t = totalsOf(o);
-    var summary = "발주 내역: 총 " + (t.total ? money(t.total) : "금액 미정") + " · 결제 " + (o.payment || "-") +
+    var summary = "발주 내역: 총 " + (t.total ? money(t.total) : "금액 미정") + " · 결제상태 " + (o.payment || "-") +
       " · 확정 내용은 세문당(smd3333@naver.com)으로 바로 메일 발송됩니다.";
     box.innerHTML =
       "<h2>✅ 시안 · 발주 최종 확정</h2>" +
@@ -476,6 +477,7 @@
 
   /* ---------------- 화면 반영 ---------------- */
   function applyOrder(o, stages) {
+    invoiceCss();
     var labels = stages && stages.length === 5 ? stages : STAGE_LABELS;
     var stage = Math.max(0, Math.min(4, Number(o.stage) || 0));
 

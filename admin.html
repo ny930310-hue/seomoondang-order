@@ -27,6 +27,7 @@
     --shadow: 0 1px 0 rgba(24,24,27,.03), 0 12px 26px -22px rgba(24,24,27,.55);
   }
   * { box-sizing: border-box; -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; }
   body {
     background: var(--paper);
@@ -744,7 +745,7 @@
       return;
     }
     setDirtyState("저장 안 된 변경 " + d.length + "건", "dirty");
-    $("saveBtn").disabled = !TOKEN;
+    $("saveBtn").disabled = false;
   }
 
   async function loadOrders(manual) {
@@ -763,7 +764,7 @@
           } else if (r.status === 401) {
             setConnChip("토큰 확인 필요", "no");
             toast("토큰이 만료되었거나 권한이 없습니다. 설정에서 다시 넣어 주세요.", 4000);
-            TOKEN = "";
+            setToken("");
           }
         } catch (e) { /* 아래 공개 파일로 대체 */ }
       }
@@ -1299,7 +1300,8 @@
       tokenMsg("연결됐습니다. 이제 저장할 수 있어요.", "ok");
       toast("GitHub 연결 완료");
       closeSheet("settingsSheet");
-      loadOrders();
+      if (isDirty()) { toast("연결됐습니다. 바꾼 내용을 저장합니다…", 3500); saveAll(); }
+      else loadOrders();
     } catch (e) {
       tokenMsg(e.message || String(e), "err");
     }
@@ -1334,7 +1336,8 @@
       $("helpToken").value = "";
       closeSheet("tokenHelp");
       toast("GitHub 연결 완료 · 이제 저장할 수 있어요");
-      loadOrders();
+      if (isDirty()) { toast("연결됐습니다. 바꾼 내용을 저장합니다…", 3500); saveAll(); }
+      else loadOrders();
     } catch (e) {
       m.className = "statusline err";
       m.textContent = e.message || String(e);

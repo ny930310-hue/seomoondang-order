@@ -222,6 +222,20 @@
     background: #f4f2ec; color: var(--ink-2); border: 1px solid var(--line); cursor: pointer;
   }
   .links .primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .links .danger { background: #fff; color: var(--danger); border-color: #f0c8c4; }
+  .delhint { flex-basis: 100%; font-size: 11.5px; color: var(--muted); font-weight: 600; line-height: 1.5; }
+  .delbar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: var(--danger-soft); border: 1px solid #f0c8c4; border-radius: 12px;
+    padding: 10px 12px; font-size: 12.5px; font-weight: 800; color: #7f1d1d;
+  }
+  .delbar .msg { flex: 1; min-width: 150px; line-height: 1.45; }
+  .delbar .msg em { display: block; font-style: normal; font-weight: 600; color: #9b5a52; margin-top: 3px; }
+  .delbar button {
+    flex: none; height: 36px; padding: 0 12px; border-radius: 9px; cursor: pointer;
+    font-size: 12.5px; font-weight: 800; background: #fff; border: 1px solid #f0c8c4; color: var(--ink-2);
+  }
+  .delbar button.confirm { background: var(--danger); border-color: var(--danger); color: #fff; }
   .slug-line { font-size: 11px; color: var(--muted); font-weight: 600; word-break: break-all; flex-basis: 100%; }
 
   .add-btn {
@@ -530,6 +544,7 @@
   var STAGES_FROM_FILE = STAGES;
   var ORIGINAL = "";
   var expanded = {};
+  var confirmDel = {};
   var filter = "all";
   var query = "";
   var saving = false;
@@ -761,6 +776,7 @@
       }
     });
     ORIGINAL = snapshot();
+    confirmDel = {};
     updateConn();
     render();
   }
@@ -775,7 +791,12 @@
       var b = JSON.parse(ORIGINAL);
       (b.orders || []).forEach(function (o) { base[o.slug] = JSON.stringify(o); });
     } catch (e) {}
-    return ORDERS.filter(function (o) { return base[o.slug] !== JSON.stringify(o); }).map(function (o) { return o.slug; });
+    var cur = {};
+    ORDERS.forEach(function (o) { cur[o.slug] = true; });
+    var changed = ORDERS.filter(function (o) { return base[o.slug] !== JSON.stringify(o); }).map(function (o) { return o.slug; });
+    // 삭제한 주문은 ORDERS 에 없으므로 따로 모아 저장할 변경으로 센다.
+    var removed = Object.keys(base).filter(function (s) { return !cur[s]; });
+    return changed.concat(removed);
   }
 
   function setConnChip(text, cls) {
@@ -903,7 +924,15 @@
         stages: STAGES_FROM_FILE,
         orders: ORDERS
       };
-      var msg = opts.message || ("관리자 페이지 저장: " + changed.length + "건 수정");
+      var delCount = (function () {
+        var cur = {};
+        ORDERS.forEach(function (o) { cur[o.slug] = true; });
+        try {
+          return (JSON.parse(ORIGINAL).orders || []).filter(function (o) { return !cur[o.slug]; }).length;
+        } catch (e) { return 0; }
+      })();
+      var msg = opts.message || ("관리자 페이지 저장: " + changed.length + "건 수정" +
+        (delCount ? " (삭제 " + delCount + "건 포함)" : ""));
       var branches = await ghPutFile(DATA_PATH, b64encode(JSON.stringify(payload, null, 2)), msg);
       ORIGINAL = snapshot();
       updateDirty();
@@ -1047,6 +1076,15 @@
       '<a href="' + esc(shareUrl(o)) + '" target="_blank" rel="noopener">손님 화면 열기</a>' +
       '<span class="slug-line">' + esc(shareUrl(o)) + "</span>" +
       "</div>" +
+      '<div class="grp">' +
+      (confirmDel[o.slug]
+        ? '<div class="delbar"><span class="msg">이 주문을 목록에서 삭제할까요?' +
+          "<em>💾 저장을 눌러야 손님 페이지에도 반영됩니다.</em></span>" +
+          '<button type="button" data-act="del-cancel">취소</button>' +
+          '<button type="button" class="confirm" data-act="del-confirm">삭제 확정</button></div>'
+        : '<div class="links"><button type="button" class="danger" data-act="delete">🗑️ 주문 삭제</button>' +
+          '<span class="delhint">고객이 취소한 주문을 목록에서 뺍니다. 저장 전에는 되돌릴 수 있습니다.</span></div>') +
+      "</div>" +
       "</div>";
   }
 
@@ -1134,6 +1172,25 @@
       copyText(text, function () {
         toast("손님께 보낼 안내 문구를 복사했어요. 카톡·문자에 붙여 넣으세요.", 3200);
       });
+      return;
+    }
+    if (act === "delete") {
+      confirmDel[slug] = true;
+      rerenderCard(slug);
+      return;
+    }
+    if (act === "del-cancel") {
+      delete confirmDel[slug];
+      rerenderCard(slug);
+      return;
+    }
+    if (act === "del-confirm") {
+      delete confirmDel[slug];
+      var delIdx = ORDERS.indexOf(o);
+      if (delIdx >= 0) ORDERS.splice(delIdx, 1);
+      delete expanded[slug];
+      render();
+      toast("주문을 목록에서 삭제했습니다. 💾 변경사항 저장 및 반영을 눌러야 손님 페이지에서도 사라집니다.", 5200);
       return;
     }
     if (act === "additem") {

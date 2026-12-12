@@ -279,6 +279,12 @@
     border-radius: 12px; padding: 11px 12px; outline: none;
   }
   .cmt-text:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15, 118, 110, .12); }
+  .cmt-text:disabled { background: #f4f2ec; color: var(--muted); cursor: not-allowed; }
+  .cmt-lock {
+    font-size: 12.5px; font-weight: 700; color: #15803d; background: #e8f5ec;
+    border: 1px solid #c8e6d3; border-radius: 10px; padding: 10px 12px;
+    margin: 0 0 10px; line-height: 1.5;
+  }
   .cmt-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .btn-primary {
     cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 700;
@@ -378,7 +384,6 @@
   .inv-sum .tot b { font-size: 16px; }
   .inv-undecided { font-size: 13px; font-weight: 700; color: var(--warn); background: var(--warn-soft); border: 1px solid #f2ddba; border-radius: 10px; padding: 9px 11px; margin-top: 10px; }
   .inv-paym { margin-top: 11px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); }
-  .inv-msg { font-size: 12px; color: var(--muted); margin: 11px 0 0; }
   .cfm-inv { font-size: 12.5px; color: var(--ink-2); background: #fcfbf7; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; margin: 0 0 12px; line-height: 1.5; }
 </style>
 </head>
@@ -654,6 +659,7 @@
       '<section class="list-box" id="commentBox">' +
       "<h2>💬 시안 수정 코멘트</h2>" +
       '<p class="cmt-lead">시안에서 고칠 부분을 적어 주시면 세문당으로 바로 전달됩니다.</p>' +
+      '<p class="cmt-lock" id="cmtLockNote" hidden>✅ 시안이 최종 확정되어 추가 수정 코멘트를 남길 수 없습니다.</p>' +
       '<textarea class="cmt-text" id="cmtText" rows="4" placeholder="예) 로고를 조금 더 왼쪽으로, 연락처 글씨를 조금 크게 부탁드립니다."></textarea>' +
       '<div class="cmt-actions">' +
       '<button type="button" class="btn-primary" id="cmtSend">💬 수정 코멘트 보내기</button>' +
@@ -744,7 +750,6 @@
       '<div class="acct" style="margin-top:11px"><div><div class="bank">' + ACCOUNT.bank + "</div>" +
       '<div class="no">' + ACCOUNT.no + '</div><div class="holder">예금주 ' + ACCOUNT.holder + "</div></div>" +
       '<button type="button" class="copy" data-act="inv-copy">계좌번호 복사</button></div>' +
-      '<p class="inv-msg">부가세 10%가 포함된 금액입니다.</p>' +
       "</section>";
   }
   function invoiceTextLines(o) {
@@ -826,6 +831,24 @@
     document.body.style.overflow = "";
   }
 
+  /* ---------- 시안 확정 후 수정 코멘트 잠금 ---------- */
+  var CMT_LOCK_TEXT = "✅ 시안이 최종 확정되어 추가 수정 코멘트를 남길 수 없습니다.";
+  function lockComments() {
+    var box = $("commentBox");
+    if (!box) return;
+    var ta = $("cmtText"), sendBtn = $("cmtSend"), copyBtn = $("cmtCopy");
+    if (ta) { ta.disabled = true; ta.setAttribute("aria-disabled", "true"); ta.placeholder = CMT_LOCK_TEXT; }
+    [sendBtn, copyBtn].forEach(function (b) {
+      if (!b) return;
+      b.disabled = true;
+      b.setAttribute("aria-disabled", "true");
+    });
+    var lead = box.querySelector(".cmt-lead");
+    if (lead) lead.hidden = true;
+    var note = $("cmtLockNote");
+    if (note) { note.textContent = CMT_LOCK_TEXT; note.hidden = false; }
+  }
+
   /* ---------- 수정 코멘트 ---------- */
   function initComments(o) {
     var CUSTOMER = o.client || "고객";
@@ -890,6 +913,8 @@
       });
     });
     renderHist();
+    // 이미 시안을 최종 확정한 손님이 다시 열었으면 코멘트 입력을 잠근다
+    if (lsGet("smd_design_confirm_" + o.slug, null)) lockComments();
   }
 
   /* ---------- 시안 · 발주 최종 확정 (누르면 바로 메일 발송) ---------- */
@@ -953,6 +978,7 @@
       if (extra) msg(extra.text, extra.kind);
       fb.hidden = !(extra && extra.kind === "err");
       if (cfm.sentAt) retryBtn.hidden = true;
+      lockComments();
     }
     function send(at, version) {
       if (sending) return;
@@ -976,6 +1002,7 @@
           statusEl.className = "cfm-status done";
           msg("확정은 저장됐지만 메일 발송에 실패했습니다. [📨 확정 메일 다시 보내기]를 누르거나 [📋 확정 내용 복사]로 카톡·문자에 붙여 보내 주세요.", "err");
           fb.hidden = false;
+          lockComments();
         }
       });
     }
@@ -994,6 +1021,7 @@
         if (!agree.checked || sending) return;
         cfm = { at: stamp(), version: currentLabel, sentAt: "" };
         lsSet(LS_CONFIRM, cfm);
+        lockComments();
         send(cfm.at, cfm.version);
       });
     }

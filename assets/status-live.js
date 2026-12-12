@@ -218,7 +218,8 @@
       ".inv-sum .tot b{font-size:16px}",
       ".inv-undecided{font-size:13px;font-weight:700;color:var(--warn);background:var(--warn-soft);border:1px solid #f2ddba;border-radius:10px;padding:9px 11px;margin-top:10px}",
       ".inv-paym{margin-top:11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}",
-      ".inv-msg{font-size:12px;color:var(--muted);margin:11px 0 0}",
+      ".cmt-lock{font-size:12.5px;font-weight:700;color:#15803d;background:#e8f5ec;border:1px solid #c8e6d3;border-radius:10px;padding:10px 12px;margin:0 0 10px;line-height:1.5}",
+      ".cmt-text:disabled{background:#f4f2ec;color:var(--muted);cursor:not-allowed}",
       "[hidden]{display:none !important}"
     ].join("\n");
     document.head.appendChild(st);
@@ -260,7 +261,6 @@
       '<div class="acct" style="margin-top:11px"><div><div class="bank">' + ACCOUNT.bank + "</div>" +
       '<div class="no">' + ACCOUNT.no + '</div><div class="holder">예금주 ' + ACCOUNT.holder + "</div></div>" +
       '<button type="button" class="copy" data-act="inv-copy">계좌번호 복사</button></div>' +
-      '<p class="inv-msg">부가세 10%가 포함된 금액입니다.</p>' +
       "</section>";
   }
 
@@ -298,6 +298,40 @@
     lines.push("부가세(10%): " + (t.total ? money(t.vat) : "미정"));
     lines.push("총 합계(VAT 포함): " + (t.total ? money(t.total) : "미정"));
     return lines.join("\n");
+  }
+
+  /* ---------------- 시안 확정 후 수정 코멘트 잠금 ---------------- */
+  var CMT_LOCK_TEXT = "✅ 시안이 최종 확정되어 추가 수정 코멘트를 남길 수 없습니다.";
+
+  function lockComments() {
+    var box = document.getElementById("commentBox");
+    var ta = document.getElementById("cmtText");
+    var sendBtn = document.getElementById("cmtSend");
+    var copyBtn = document.getElementById("cmtCopy");
+    if (!box && !ta && !sendBtn) return;
+    if (ta) {
+      ta.disabled = true;
+      ta.setAttribute("aria-disabled", "true");
+    }
+    [sendBtn, copyBtn].forEach(function (b) {
+      if (!b) return;
+      b.disabled = true;
+      b.setAttribute("aria-disabled", "true");
+    });
+    var lead = box ? box.querySelector(".cmt-lead") : null;
+    if (lead) lead.hidden = true;
+    var note = document.getElementById("cmtLockNote");
+    if (!note && box) {
+      note = document.createElement("p");
+      note.className = "cmt-lock";
+      note.id = "cmtLockNote";
+      box.insertBefore(note, lead || ta || null);
+    }
+    if (note) {
+      note.textContent = CMT_LOCK_TEXT;
+      note.hidden = false;
+    }
+    if (ta) ta.placeholder = CMT_LOCK_TEXT;
   }
 
   /* ---------------- 최종 확정 (누르면 바로 메일 발송) ---------------- */
@@ -417,6 +451,7 @@
       btn.disabled = true;
       if (extra) msg(extra.text, extra.kind);
       fb.hidden = !(extra && extra.kind === "err");
+      lockComments();
     }
     function send(at, version) {
       if (sending) return;
@@ -440,6 +475,7 @@
           statusEl.className = "cfm-status done";
           msg("확정은 저장됐지만 메일 발송에 실패했습니다. [📨 확정 메일 다시 보내기]를 누르거나 [📋 확정 내용 복사]로 카톡·문자에 붙여 보내 주세요.", "err");
           fb.hidden = false;
+          lockComments();
         }
       });
     }
@@ -459,6 +495,7 @@
         if (!agree.checked || sending) return;
         cfm = { at: stamp(), version: window.SMD_DESIGN_LABEL || "시안", sentAt: "" };
         lsSet(LS, cfm);
+        lockComments();
         send(cfm.at, cfm.version);
       });
     }

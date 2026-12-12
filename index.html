@@ -75,6 +75,36 @@
       border-color: #0f766e;
     }
 
+    .btn.submit {
+      background: #0f766e;
+      color: #ffffff;
+      border-color: #0f766e;
+      box-shadow: 0 2px 0 rgba(15, 118, 110, 0.18);
+    }
+
+    .btn.submit:disabled {
+      opacity: 0.65;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .submit-note {
+      max-width: 210mm;
+      margin: 0 auto 14px;
+      display: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      font-weight: 700;
+    }
+
+    .submit-note.show { display: block; }
+    .submit-note.ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .submit-note.err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .submit-note.info { background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; font-weight: 600; }
+    .submit-note .sub { display: block; font-size: 12.5px; font-weight: 600; margin-top: 4px; }
+
     .a4-sheet {
       width: 100%;
       max-width: 210mm;
@@ -366,11 +396,14 @@
     <div class="toolbar-btns">
       <button type="button" class="btn" id="sampleBtn">예시 채우기</button>
       <button type="button" class="btn" id="clearBtn">초기화</button>
+      <button type="button" class="btn submit" id="submitBtn">📨 발주서 바로 접수하기</button>
       <button type="button" class="btn accent" id="copyTextBtn">발주 내용 복사</button>
       <a href="tel:01051961112" class="btn primary" style="text-decoration:none;display:inline-flex;align-items:center;">전화 문의</a>
       <button type="button" class="btn" id="printBtn">PDF 저장</button>
     </div>
   </div>
+
+  <div class="submit-note no-print" id="submitNote" role="status" aria-live="polite"></div>
 
   <div class="a4-sheet">
     <header class="sheet-header">
@@ -617,6 +650,102 @@
         const btn = document.getElementById("copyTextBtn");
         btn.textContent = "복사 완료!";
         setTimeout(() => { btn.textContent = "발주 내용 복사"; }, 2000);
+      });
+
+      // 발주서 바로 접수 (formsubmit.co 로 이메일 전송)
+      const submitNote = document.getElementById("submitNote");
+
+      function showNote(kind, html) {
+        submitNote.className = "submit-note no-print show " + kind;
+        submitNote.innerHTML = html;
+      }
+
+      function buildSubmitPayload() {
+        const items = [];
+        document.querySelectorAll("#itemsBody tr").forEach((tr) => {
+          const it = tr.querySelector(".item-name")?.value.trim();
+          const sp = tr.querySelector(".item-spec")?.value.trim();
+          const qt = tr.querySelector(".item-qty")?.value.trim();
+          const pr = tr.querySelector(".item-price")?.value.trim();
+          const sm = tr.querySelector(".item-sum")?.value.trim();
+          if (it) {
+            items.push(
+              [it, sp, qt ? qt + "매" : "", pr ? pr + "원" : "", sm ? sm + "원" : ""]
+                .filter(Boolean)
+                .join(" / ")
+            );
+          }
+        });
+        return {
+          "업체명": document.getElementById("custName").value.trim(),
+          "연락처": document.getElementById("custPhone").value.trim(),
+          "납품희망일": document.getElementById("dueDate").value || "",
+          "수령방법": document.querySelector("input[name='shipMethod']:checked")?.value || "",
+          "배송주소": document.getElementById("custAddr").value.trim(),
+          "품목내역": items.length ? items.join("\n") : "",
+          "합계금액": document.getElementById("grandTotal").textContent.trim(),
+          "후가공": Array.from(document.querySelectorAll("#finishChecks input:checked")).map((c) => c.value).join(", "),
+          "요청사항": document.getElementById("requestNote").value.trim(),
+          "_subject": "[세문당 발주 접수] " + (document.getElementById("custName").value.trim() || "(업체명 미입력)"),
+          "_template": "table",
+          "_captcha": "false"
+        };
+      }
+
+      document.getElementById("submitBtn").addEventListener("click", async () => {
+        const payload = buildSubmitPayload();
+        if (!payload["업체명"]) {
+          showNote("info", "업체명(성함)을 먼저 입력해 주세요.");
+          document.getElementById("custName").focus();
+          return;
+        }
+        if (!payload["연락처"]) {
+          showNote("info", "연락처를 먼저 입력해 주세요.");
+          document.getElementById("custPhone").focus();
+          return;
+        }
+
+        const btn = document.getElementById("submitBtn");
+        const label = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "전송 중…";
+        showNote("info", "발주서를 세문당으로 보내는 중입니다…");
+
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 15000);
+        let ok = false;
+        try {
+          const res = await fetch("https://formsubmit.co/ajax/smd3333@naver.com", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload),
+            signal: ctrl.signal
+          });
+          const data = await res.json().catch(() => ({}));
+          ok = res.ok && String(data.success) !== "false";
+        } catch (_) {
+          ok = false;
+        } finally {
+          clearTimeout(timer);
+        }
+
+        if (ok) {
+          showNote(
+            "ok",
+            '✅ 발주서가 세문당으로 접수되었습니다! 아래 계좌로 입금 후 확인 부탁드립니다.' +
+              '<span class="sub">농협은행 351-1321-4350-73 (예금주: 이선록)</span>'
+          );
+          btn.textContent = "접수 완료";
+          submitNote.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else {
+          showNote(
+            "err",
+            '발송에 실패했습니다. [발주 내용 복사]를 이용해 카톡/문자로 보내 주세요.' +
+              '<span class="sub">전화 문의 010-5196-1112</span>'
+          );
+          btn.disabled = false;
+          btn.textContent = label;
+        }
       });
 
       recalc();

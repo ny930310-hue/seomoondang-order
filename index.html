@@ -347,100 +347,7 @@
       margin-left: 6px;
     }
 
-    /* 4. 참고 시안 · 사진 첨부 */
-    .photo-box {
-      border: 1px solid #cbd5e1;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .photo-thumbs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .photo-empty {
-      font-size: 12.5px;
-      color: #71717a;
-    }
-
-    .photo-thumb-wrap {
-      position: relative;
-      width: 68px;
-      height: 68px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #f4f4f5;
-      flex-shrink: 0;
-    }
-
-    .photo-thumb-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      cursor: zoom-in;
-    }
-
-    .photo-thumb-del {
-      position: absolute;
-      top: 2px;
-      right: 2px;
-      width: 18px;
-      height: 18px;
-      border: none;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.65);
-      color: #fff;
-      font-size: 11px;
-      line-height: 1;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .lightbox-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 200;
-    }
-
-    .lightbox-backdrop.open {
-      display: flex;
-    }
-
-    .lightbox-backdrop img {
-      max-width: 100%;
-      max-height: 86dvh;
-      border-radius: 10px;
-      object-fit: contain;
-    }
-
-    .lightbox-close {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      border: none;
-      background: rgba(255, 255, 255, 0.2);
-      color: #fff;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      font-size: 20px;
-      cursor: pointer;
-    }
-
-    /* 5. 시안 확정 */
+    /* 4. 시안 확정 */
     .confirm-box {
       border: 1.5px solid #b91c1c;
       background: #fef2f2;
@@ -771,20 +678,7 @@
     </section>
 
     <section>
-      <h2 class="sec-title">
-        <span>4. 참고 시안 · 사진 첨부</span>
-        <button type="button" class="btn no-print" id="addPhotoBtn" style="padding:3px 9px;font-size:11.5px;">📷 사진 추가</button>
-        <input type="file" id="photoInput" accept="image/*" multiple style="display:none;" />
-      </h2>
-      <div class="photo-box">
-        <div class="photo-thumbs" id="photoThumbs">
-          <span class="photo-empty" id="photoEmptyHint">첨부된 사진이 없어요. 시안이나 참고 사진을 추가하면 크게 볼 수 있어요.</span>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <h2 class="sec-title"><span>5. 시안 확정</span></h2>
+      <h2 class="sec-title"><span>4. 시안 확정</span></h2>
       <div class="confirm-box">
         <div class="confirm-title">⚠️ 시안 확정 및 재작업 유의사항</div>
         <div class="confirm-text">
@@ -815,11 +709,6 @@
     </section>
   </div>
 
-  <div class="lightbox-backdrop no-print" id="lightboxModal">
-    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="닫기">×</button>
-    <img id="lightboxImg" src="" alt="첨부 사진 크게 보기" />
-  </div>
-
   <script>
     (function () {
       function recalc() {
@@ -840,99 +729,7 @@
 
       document.getElementById("itemsBody").addEventListener("input", recalc);
 
-      /* 4. 참고 시안 · 사진 첨부 (썸네일 · 크게 보기 · 삭제) */
-      let attachedPhotos = [];
-
-      function compressPhoto(file) {
-        return new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const img = new Image();
-            img.onload = () => {
-              const MAX = 900;
-              let w = img.width;
-              let h = img.height;
-              if (w > MAX || h > MAX) {
-                if (w >= h) { h = Math.round((h * MAX) / w); w = MAX; }
-                else { w = Math.round((w * MAX) / h); h = MAX; }
-              }
-              const canvas = document.createElement("canvas");
-              canvas.width = w;
-              canvas.height = h;
-              canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-              resolve(canvas.toDataURL("image/jpeg", 0.78));
-            };
-            img.onerror = () => resolve(null);
-            img.src = ev.target.result;
-          };
-          reader.onerror = () => resolve(null);
-          reader.readAsDataURL(file);
-        });
-      }
-
-      function renderPhotos() {
-        const box = document.getElementById("photoThumbs");
-        if (!attachedPhotos.length) {
-          box.innerHTML = '<span class="photo-empty" id="photoEmptyHint">첨부된 사진이 없어요. 시안이나 참고 사진을 추가하면 크게 볼 수 있어요.</span>';
-          return;
-        }
-        box.innerHTML = attachedPhotos.map((src, idx) => `
-          <div class="photo-thumb-wrap">
-            <img src="${src}" data-photo-idx="${idx}" alt="참고 시안 ${idx + 1}" />
-            <button type="button" class="photo-thumb-del no-print" data-photo-del="${idx}" aria-label="사진 삭제">×</button>
-          </div>
-        `).join("");
-      }
-
-      function openLightbox(src) {
-        document.getElementById("lightboxImg").src = src;
-        document.getElementById("lightboxModal").classList.add("open");
-        document.body.style.overflow = "hidden";
-      }
-
-      function closeLightbox() {
-        document.getElementById("lightboxModal").classList.remove("open");
-        document.getElementById("lightboxImg").src = "";
-        document.body.style.overflow = "";
-      }
-
-      document.getElementById("addPhotoBtn").addEventListener("click", () => {
-        document.getElementById("photoInput").click();
-      });
-
-      document.getElementById("photoInput").addEventListener("change", async (e) => {
-        const files = Array.from(e.target.files || []);
-        for (const f of files) {
-          const url = await compressPhoto(f);
-          if (url) attachedPhotos.push(url);
-        }
-        e.target.value = "";
-        renderPhotos();
-      });
-
-      document.getElementById("photoThumbs").addEventListener("click", (e) => {
-        const del = e.target.closest("[data-photo-del]");
-        if (del) {
-          attachedPhotos.splice(Number(del.dataset.photoDel), 1);
-          renderPhotos();
-          return;
-        }
-        const img = e.target.closest("img[data-photo-idx]");
-        if (img) {
-          const src = attachedPhotos[Number(img.dataset.photoIdx)];
-          if (src) openLightbox(src);
-        }
-      });
-
-      document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
-      document.getElementById("lightboxModal").addEventListener("click", (e) => {
-        if (e.target.id === "lightboxModal") closeLightbox();
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeLightbox();
-      });
-
-      /* 5. 시안 확정 (재작업 불가·유상 고지 동의 후 확정) */
+      /* 4. 시안 확정 (재작업 불가·유상 고지 동의 후 확정) */
       let confirmAt = "";
       const confirmAgree = document.getElementById("confirmAgree");
       const confirmBtn = document.getElementById("confirmBtn");
@@ -992,8 +789,6 @@
         document.getElementById("custPhone").value = "";
         document.getElementById("custAddr").value = "";
         document.getElementById("requestNote").value = "";
-        attachedPhotos = [];
-        renderPhotos();
         confirmAt = "";
         confirmAgree.checked = false;
         confirmAgree.disabled = false;

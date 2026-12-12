@@ -573,6 +573,16 @@
       '<p class="design-hint">사진을 누르면 크게 볼 수 있어요. 고칠 부분은 아래 <strong>수정 코멘트</strong>로 남겨 주세요.</p>';
   }
 
+  function paySection(o, st) {
+    if ((o.items || []).length || totalsOf(o).total) return "";  // 발주 내역서에 계좌·결제가 함께 나온다
+    return '<section class="pay"><h2>' + PAY_HEAD[st] + "</h2>" +
+      '<div class="acct"><div><div class="bank">' + ACCOUNT.bank + "</div>" +
+      '<div class="no" id="acctNo">' + ACCOUNT.no + "</div>" +
+      '<div class="holder">예금주 ' + ACCOUNT.holder + "</div></div>" +
+      '<button type="button" class="copy" id="copyBtn">계좌번호 복사</button></div>' +
+      '<p class="hint">' + payHint(o, st) + "</p></section>";
+  }
+
   function render(o) {
     var stage = Math.max(0, Math.min(4, Number(o.stage) || 0));
     var st = payState(o);
@@ -663,12 +673,7 @@
       '<div class="cfm-send" id="cfmSendWrap" hidden><button type="button" class="btn-ghost" id="cfmSend">📨 확정 알림 보내기</button>' +
       '<span class="cfm-send-note" id="cfmSendNote">확정 알림을 보내야 세문당에 확정 사실이 전달됩니다.</span></div>' +
       "</section>" +
-      '<section class="pay"><h2>' + PAY_HEAD[st] + "</h2>" +
-      '<div class="acct"><div><div class="bank">' + ACCOUNT.bank + "</div>" +
-      '<div class="no" id="acctNo">' + ACCOUNT.no + "</div>" +
-      '<div class="holder">예금주 ' + ACCOUNT.holder + "</div></div>" +
-      '<button type="button" class="copy" id="copyBtn">계좌번호 복사</button></div>' +
-      '<p class="hint">' + payHint(o, st) + "</p></section>" +
+      paySection(o, st) +
       "</article>";
 
     $("app").innerHTML = html;
@@ -1017,16 +1022,17 @@
 
   /* ---------- 계좌 복사 ---------- */
   function initCopy() {
-    var btn = $("copyBtn"), toast = $("toast"), no = $("acctNo").textContent.trim();
+    var btn = $("copyBtn"), toast = $("toast"), acctEl = $("acctNo");
+    var no = acctEl ? acctEl.textContent.trim() : ACCOUNT.no;
     function done() {
       toast.classList.add("on");
-      btn.textContent = "복사 완료";
+      if (btn) {
+        btn.textContent = "복사 완료";
+        setTimeout(function () { btn.textContent = "계좌번호 복사"; }, 2000);
+      }
       setTimeout(function () { toast.classList.remove("on"); }, 1600);
-      setTimeout(function () { btn.textContent = "계좌번호 복사"; }, 2000);
     }
-    btn.addEventListener("click", function () {
-      copyText(no, done);
-    });
+    if (btn) btn.addEventListener("click", function () { copyText(no, done); });
     document.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest('[data-act="inv-copy"]') : null;
       if (!b) return;

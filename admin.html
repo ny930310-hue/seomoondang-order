@@ -937,8 +937,10 @@
 
   function bodyHtml(o) {
     var st = o.stage;
+    var STAGES_SHORT = ["접수", "제작", "후가공", "출고준비", "출고완료"];
     var seg = STAGES.map(function (n, i) {
-      return '<button type="button" data-act="stage" data-v="' + i + '" class="' + (i === st ? "on" : "") + '">' + esc(n) + "</button>";
+      return '<button type="button" data-act="stage" data-v="' + i + '" title="' + esc(n) + '" class="' +
+        (i === st ? "on" : "") + '">' + esc(STAGES_SHORT[i] || n) + "</button>";
     }).join("");
     var paySeg = PAYMENTS.map(function (p) {
       return '<button type="button" data-act="payment" data-v="' + esc(p) + '" class="' + (p === o.payment ? "on" : "") + '">' + esc(p) + "</button>";

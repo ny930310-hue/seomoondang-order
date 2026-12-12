@@ -267,13 +267,23 @@
   function renderInvoice(o) {
     var html = invoiceHtml(o);
     var cur = document.getElementById("invoiceBox");
-    if (!html) { if (cur) cur.parentNode.removeChild(cur); return; }
+    var paySec = document.querySelector(".pay");
+    if (!html) {
+      if (cur) cur.parentNode.removeChild(cur);
+      if (paySec) paySec.style.display = "";
+      return false;
+    }
     var box = document.createElement("div");
     box.innerHTML = html;
     var node = box.firstChild;
-    if (cur) { cur.parentNode.replaceChild(node, cur); return; }
-    var design = document.getElementById("designBox");
-    if (design && design.parentNode) design.parentNode.insertBefore(node, design);
+    if (cur) cur.parentNode.replaceChild(node, cur);
+    else {
+      var design = document.getElementById("designBox");
+      if (design && design.parentNode) design.parentNode.insertBefore(node, design);
+    }
+    // 발주 내역서에 계좌·결제 상태가 함께 나오므로 맨 아래 계좌 안내는 접는다
+    if (paySec) paySec.style.display = "none";
+    return true;
   }
 
   function invoiceTextLines(o) {

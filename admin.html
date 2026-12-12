@@ -280,8 +280,8 @@
 
   /* 달력 팝업 */
   .cal-bg { z-index: 80; }
-  .cal-sheet { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
-  .cal-sheet .lead { margin-bottom: 10px; }
+  .cal-sheet { max-height: 95dvh; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .cal-sheet .lead { margin-bottom: 8px; }
   .cal-monbar { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; }
   .cal-mon { flex: 1; text-align: center; font-size: 16.5px; font-weight: 800; letter-spacing: -.01em; }
   .cal-nav {
@@ -295,7 +295,7 @@
   .cal-dow span.sun { color: var(--danger); }
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .cal-day {
-    height: 46px; border-radius: 11px; border: 1px solid transparent; background: #fff;
+    height: 44px; border-radius: 11px; border: 1px solid transparent; background: #fff;
     font-size: 15px; font-weight: 700; color: var(--ink); cursor: pointer;
     display: flex; align-items: center; justify-content: center;
   }
@@ -305,7 +305,7 @@
   .cal-day.weekend { color: var(--danger); }
   .cal-day.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
   .cal-day.sel.today { box-shadow: 0 0 0 3px rgba(15,118,110,.18); }
-  .cal-legend { display: flex; align-items: center; gap: 6px; margin: 9px 0 0; font-size: 11px; color: var(--muted); font-weight: 700; }
+  .cal-legend { display: flex; align-items: center; gap: 6px; margin: 7px 0 0; font-size: 11px; color: var(--muted); font-weight: 700; }
   .cal-legend i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
   .cal-legend i.td { border: 1.5px solid var(--accent); }
   .cal-legend i.sl { background: var(--accent); }
@@ -328,7 +328,7 @@
   }
   .cal-timerow input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15,118,110,.1); }
   .cal-sum {
-    margin: 10px 0; padding: 11px 12px; border-radius: 11px; background: var(--accent-soft);
+    margin: 8px 0; padding: 10px 12px; border-radius: 11px; background: var(--accent-soft);
     color: var(--accent); font-size: 13.5px; font-weight: 800; line-height: 1.45;
   }
   .cal-sum.empty { background: #f4f2ec; color: var(--muted); }

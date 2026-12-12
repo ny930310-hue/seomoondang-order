@@ -2056,7 +2056,7 @@
     commitCal(out);
     closeCal();
     var label = dueText(out) || out;
-    toast((isNew ? "납품 예정: " : "납품 예정을 ") + label + (withTime ? "" : " (시간 미정)") +
+    toast((isNew ? "납품 예정: " : "납품 예정을 ") + label + (withTime ? "" : " · 시간 미정") +
       (isNew ? " 으로 넣었습니다." : " 으로 바꿨습니다. 💾 저장을 눌러 반영하세요."), 3800);
   });
   $("calDateOnly").addEventListener("click", function () {
@@ -2065,7 +2065,7 @@
     CAL.time = "";
     commitCal(d);
     closeCal();
-    toast((isNew ? "납품 예정: " : "납품 예정을 ") + (dueText(d) || d) + " (시간 미정)" +
+    toast((isNew ? "납품 예정: " : "납품 예정을 ") + (dueText(d) || d) + " · 시간 미정" +
       (isNew ? " 으로 넣었습니다." : " 으로 바꿨습니다. 💾 저장을 눌러 반영하세요."), 3800);
   });
   $("calClear").addEventListener("click", function () {

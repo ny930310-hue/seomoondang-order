@@ -331,7 +331,6 @@
       note.textContent = CMT_LOCK_TEXT;
       note.hidden = false;
     }
-    if (ta) ta.placeholder = CMT_LOCK_TEXT;
   }
 
   /* ---------------- 최종 확정 (누르면 바로 메일 발송) ---------------- */

@@ -837,7 +837,7 @@
     var box = $("commentBox");
     if (!box) return;
     var ta = $("cmtText"), sendBtn = $("cmtSend"), copyBtn = $("cmtCopy");
-    if (ta) { ta.disabled = true; ta.setAttribute("aria-disabled", "true"); ta.placeholder = CMT_LOCK_TEXT; }
+    if (ta) { ta.disabled = true; ta.setAttribute("aria-disabled", "true"); }
     [sendBtn, copyBtn].forEach(function (b) {
       if (!b) return;
       b.disabled = true;

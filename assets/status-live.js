@@ -373,6 +373,190 @@
     return lines.join("\n");
   }
 
+  /* ---------------- 입금 확인 요청 ---------------- */
+  // 결제 상태가 '결제완료'가 아니면(미결제·입금대기·결제 확인 중) 손님이 입금 사실을
+  // 바로 알릴 수 있는 박스를 발주 내역서/계좌 안내 아래에 보여 준다.
+  var PAY_REQ_LS = "smd_pay_req_";
+
+  function payReqCss() {
+    if (document.getElementById("smdPayReqCss")) return;
+    var st = document.createElement("style");
+    st.id = "smdPayReqCss";
+    st.textContent = [
+      ".payreq{background:#fcfbf7}",
+      ".payreq-lead{font-size:13px;color:var(--ink-2);margin:0 0 11px;line-height:1.55}",
+      ".payreq-label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin:0 0 6px}",
+      ".payreq-label span{font-weight:400;color:var(--muted)}",
+      ".payreq-name{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}",
+      ".payreq-name:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,118,110,.12)}",
+      ".payreq-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}",
+      ".payreq-row[hidden]{display:none !important}",
+      ".btn-payreq{cursor:pointer;font:inherit;font-size:13.5px;font-weight:700;color:#fff;background:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:11px 16px}",
+      ".btn-payreq:disabled{opacity:.55;cursor:default}",
+      ".payreq-status{font-size:12.5px;font-weight:700;color:var(--ink-2)}",
+      ".payreq-banner{font-size:12.5px;font-weight:700;color:#15803d;background:#e8f5ec;border:1px solid #c8e6d3;border-radius:10px;padding:10px 12px;margin:0 0 11px;line-height:1.5}",
+      "@media print{.payreq{display:none !important}}"
+    ].join("\n");
+    document.head.appendChild(st);
+  }
+  function payReqTotalText(o) {
+    var t = totalsOf(o);
+    return t.total ? money(t.total) : "금액 미정";
+  }
+  function payReqBannerText(req) {
+    return "✅ 입금 확인 요청 완료 (" + req.at + ") · 사장님 확인 후 결제완료로 반영됩니다.";
+  }
+  function payReqPayload(o, at, name) {
+    var items = o.items || [];
+    var totalText = payReqTotalText(o);
+    return {
+      "_subject": "[세문당 입금확인 요청] " + (o.client || "") + " · " + (o.title || "") + " (" + totalText + ")",
+      "구분": "입금 확인 요청",
+      "업체명": o.client || "",
+      "품목": items.map(function (it) { return it.name + (it.spec ? " (" + it.spec + ")" : ""); }).join(" / ") || o.title || "",
+      "수량": items.map(function (it) { return qtyText(it); }).join(" / ") || o.qty || "",
+      "품목내역": invoiceTextLines(o),
+      "총액(VAT 포함)": totalText,
+      "입금자명": name || "(미입력·주문 업체명 동일)",
+      "요청시각": at,
+      "결제상태": o.payment || "",
+      "손님페이지": location.href,
+      "_template": "table",
+      "_captcha": "false"
+    };
+  }
+  function payReqCopyText(o, at, name) {
+    var p = payReqPayload(o, at, name);
+    return "[세문당 입금확인 요청]\n" +
+      "업체명: " + p["업체명"] + "\n" +
+      "품목: " + p["품목"] + "\n" +
+      "품목내역: " + p["품목내역"] + "\n" +
+      "총액(VAT 포함): " + p["총액(VAT 포함)"] + "\n" +
+      "입금자명: " + p["입금자명"] + "\n" +
+      "요청시각: " + p["요청시각"] + "\n" +
+      "손님페이지: " + p["손님페이지"];
+  }
+
+  function renderPayReq(o) {
+    var st = payState(o);
+    var box = document.getElementById("payReqBox");
+    if (st === "paid") {
+      if (box && box.parentNode) box.parentNode.removeChild(box);
+      return;
+    }
+    payReqCss();
+    // 발주 내역서(계좌 안내 포함)가 있으면 그 아래, 없으면 맨 아래 계좌 안내 아래에 둔다.
+    var anchor = document.getElementById("invoiceBox") || document.querySelector("section.pay");
+    if (!box) {
+      box = document.createElement("section");
+      box.className = "list-box payreq";
+      box.id = "payReqBox";
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+      else {
+        var art = document.querySelector("article.ticket") || document.querySelector("article");
+        if (art) art.appendChild(box);
+      }
+    } else if (anchor && anchor.parentNode && anchor.nextSibling !== box) {
+      anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    }
+
+    var LS = PAY_REQ_LS + o.slug;
+    var req = lsGet(LS, null);
+    var totalText = payReqTotalText(o);
+    var hasReq = !!(req && req.at);
+    box.innerHTML =
+      "<h2>💸 입금 확인 요청</h2>" +
+      '<p class="payreq-lead">입금하셨다면 아래 버튼을 눌러 주세요. 확인 요청이 세문당으로 바로 전달되고, 사장님이 확인하면 이 화면의 결제 상태가 \'결제완료\'로 바뀝니다.</p>' +
+      '<div class="payreq-banner" id="payReqBanner"' + (hasReq ? "" : " hidden") + ">" + (hasReq ? esc(payReqBannerText(req)) : "") + "</div>" +
+      '<div id="payReqForm"' + (hasReq ? " hidden" : "") + ">" +
+      '<label class="payreq-label" for="payReqName">입금자명 <span>— 통장에 찍히는 이름이 다를 때만 적어 주세요</span></label>' +
+      '<input type="text" class="payreq-name" id="payReqName" maxlength="30" autocomplete="name" placeholder="입금자명 (다를 경우 입력)" value="' + esc((req && req.name) || "") + '" />' +
+      '<div class="payreq-row">' +
+      '<button type="button" class="btn-payreq" id="payReqBtn">💸 입금했어요 · 확인 요청</button>' +
+      '<span class="payreq-status" id="payReqStatus">요청 금액: ' + esc(totalText) + " (VAT 포함)</span>" +
+      "</div></div>" +
+      '<div class="cmt-msg" id="payReqMsg" role="status" aria-live="polite"></div>' +
+      '<div class="payreq-row" id="payReqFallback" hidden>' +
+      '<button type="button" class="btn-ghost" id="payReqRetry">📨 확인 요청 다시 보내기</button>' +
+      '<button type="button" class="btn-ghost" id="payReqCopy">📋 요청 내용 복사</button>' +
+      "</div>" +
+      '<p class="cmt-note">요청 시각과 입금자명은 이 브라우저에만 저장되고, 확인 요청 내용은 메일로 세문당에 전달됩니다.</p>';
+
+    var banner = box.querySelector("#payReqBanner");
+    var form = box.querySelector("#payReqForm");
+    var nameEl = box.querySelector("#payReqName");
+    var btn = box.querySelector("#payReqBtn");
+    var msgEl = box.querySelector("#payReqMsg");
+    var fb = box.querySelector("#payReqFallback");
+    var retryBtn = box.querySelector("#payReqRetry");
+    var copyBtn = box.querySelector("#payReqCopy");
+    var sending = false;
+
+    function showMsg(text, kind) {
+      msgEl.textContent = text;
+      msgEl.className = "cmt-msg on " + kind;
+    }
+    function showBanner(text) {
+      banner.textContent = text;
+      banner.hidden = false;
+      form.hidden = true;
+    }
+    function send() {
+      if (sending || !req || !req.at) return;
+      sending = true;
+      btn.disabled = true;
+      var label = btn.textContent;
+      btn.textContent = "요청 보내는 중…";
+      showMsg("입금 확인 요청을 세문당으로 보내는 중입니다…", "info");
+      postEmail(payReqPayload(o, req.at, req.name)).then(function (ok) {
+        sending = false;
+        btn.disabled = false;
+        btn.textContent = label;
+        if (ok) {
+          req.sentAt = stamp();
+          lsSet(LS, req);
+          showBanner(payReqBannerText(req));
+          showMsg("✅ 입금 확인 요청을 세문당에 보냈습니다. 사장님이 입금을 확인하면 결제완료로 반영됩니다.", "ok");
+          fb.hidden = true;
+        } else {
+          showBanner(payReqBannerText(req) + " · 메일 미전송");
+          showMsg("요청은 저장됐지만 메일 발송에 실패했습니다. [📨 확인 요청 다시 보내기]를 누르거나 [📋 요청 내용 복사]로 카톡·문자에 붙여 보내 주세요.", "err");
+          fb.hidden = false;
+          retryBtn.hidden = false;
+        }
+      });
+    }
+
+    if (hasReq) {
+      if (req.sentAt) {
+        showBanner(payReqBannerText(req));
+      } else {
+        showBanner(payReqBannerText(req) + " · 메일 미전송");
+        showMsg("요청은 저장되어 있지만 메일 전송이 확인되지 않았습니다. [📨 확인 요청 다시 보내기]를 누르거나 [📋 요청 내용 복사]로 카톡·문자에 붙여 보내 주세요.", "err");
+        fb.hidden = false;
+        retryBtn.hidden = false;
+      }
+    }
+
+    btn.addEventListener("click", function () {
+      if (sending) return;
+      req = { at: stamp(), name: (nameEl.value || "").trim().slice(0, 30), sentAt: "" };
+      lsSet(LS, req);
+      send();
+    });
+    retryBtn.addEventListener("click", function () {
+      if (sending || !req || !req.at) return;
+      send();
+    });
+    copyBtn.addEventListener("click", function () {
+      var at = (req && req.at) || stamp();
+      var name = (nameEl.value || (req && req.name) || "").trim();
+      copyText(payReqCopyText(o, at, name), function () {
+        showMsg("📋 요청 내용을 복사했어요. 카톡·문자로 세문당(smd3333@naver.com)에 붙여 보내 주세요.", "ok");
+      });
+    });
+  }
+
   /* ---------------- 시안 확정 후 수정 코멘트 잠금 ---------------- */
   var CMT_LOCK_TEXT = "✅ 시안이 최종 확정되어 추가 수정 코멘트를 남길 수 없습니다.";
 
@@ -718,9 +902,10 @@
     /* 시안 사진 */
     renderDesigns(document.getElementById("designBox"), o.designs);
 
-    /* 발주 내역서 · 최종 확정(누르면 바로 메일) */
+    /* 발주 내역서 · 최종 확정(누르면 바로 메일) · 입금 확인 요청 */
     renderInvoice(o);
     renderConfirm(o);
+    renderPayReq(o);
 
     /* 안내 기준 시각 */
     var spans = document.querySelectorAll("footer span");

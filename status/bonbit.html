@@ -207,6 +207,29 @@
   .copy:active { transform: translateY(1px); }
   .pay .hint { font-size: 12.5px; color: var(--ink-2); margin: 12px 0 0; }
 
+  /* 입금 확인 요청 */
+  .payreq { background: #fcfbf7; }
+  .payreq-lead { font-size: 13px; color: var(--ink-2); margin: 0 0 11px; line-height: 1.55; }
+  .payreq-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-2); margin: 0 0 6px; }
+  .payreq-label span { font-weight: 400; color: var(--muted); }
+  .payreq-name {
+    width: 100%; font: inherit; font-size: 14px; padding: 10px 12px; border: 1px solid var(--line);
+    border-radius: 10px; background: #fff; color: var(--ink); outline: none;
+  }
+  .payreq-name:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15, 118, 110, .12); }
+  .payreq-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .payreq-row[hidden] { display: none !important; }
+  .btn-payreq {
+    cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 700; color: #fff;
+    background: var(--accent); border: 1px solid var(--accent); border-radius: 10px; padding: 11px 16px;
+  }
+  .btn-payreq:disabled { opacity: .55; cursor: default; }
+  .payreq-status { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+  .payreq-banner {
+    font-size: 12.5px; font-weight: 700; color: #15803d; background: #e8f5ec;
+    border: 1px solid #c8e6d3; border-radius: 10px; padding: 10px 12px; margin: 0 0 11px; line-height: 1.5;
+  }
+
   footer {
     margin-top: 16px; padding: 0 4px;
     display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
@@ -382,6 +405,7 @@
     body { background: #fff; padding: 0; }
     .ticket { box-shadow: none; border-color: #ddd; }
     .copy, .toast { display: none; }
+    .payreq { display: none !important; }
   }
 </style>
 </head>
@@ -501,12 +525,14 @@
       </div>
       <p class="hint">입금이 확인되었습니다. 따로 입금하실 금액은 없습니다.</p>
     </section>
+
+    
   </article>
 
   <footer>
     <a href="tel:01051961112">문의 전화 010-5196-1112</a>
     <span>·</span>
-    <span>안내 기준 2026-12-12 22:53</span>
+    <span>안내 기준 2026-12-12 23:38</span>
     <span class="stamp">SEOMOONDANG</span>
   </footer>
 </div>
@@ -856,6 +882,6 @@
 </script>
 <!-- 관리자 페이지(data/orders.json)에서 바꾼 내용을 이 페이지에 바로 반영 -->
 <script>window.SMD_SLUG = "bonbit";</script>
-<script src="../assets/status-live.js?v=20261212f" defer></script>
+<script src="../assets/status-live.js?v=20261212g" defer></script>
 </body>
 </html>

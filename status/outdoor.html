@@ -207,6 +207,29 @@
   .copy:active { transform: translateY(1px); }
   .pay .hint { font-size: 12.5px; color: var(--ink-2); margin: 12px 0 0; }
 
+  /* 입금 확인 요청 */
+  .payreq { background: #fcfbf7; }
+  .payreq-lead { font-size: 13px; color: var(--ink-2); margin: 0 0 11px; line-height: 1.55; }
+  .payreq-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-2); margin: 0 0 6px; }
+  .payreq-label span { font-weight: 400; color: var(--muted); }
+  .payreq-name {
+    width: 100%; font: inherit; font-size: 14px; padding: 10px 12px; border: 1px solid var(--line);
+    border-radius: 10px; background: #fff; color: var(--ink); outline: none;
+  }
+  .payreq-name:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15, 118, 110, .12); }
+  .payreq-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .payreq-row[hidden] { display: none !important; }
+  .btn-payreq {
+    cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 700; color: #fff;
+    background: var(--accent); border: 1px solid var(--accent); border-radius: 10px; padding: 11px 16px;
+  }
+  .btn-payreq:disabled { opacity: .55; cursor: default; }
+  .payreq-status { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+  .payreq-banner {
+    font-size: 12.5px; font-weight: 700; color: #15803d; background: #e8f5ec;
+    border: 1px solid #c8e6d3; border-radius: 10px; padding: 10px 12px; margin: 0 0 11px; line-height: 1.5;
+  }
+
   footer {
     margin-top: 16px; padding: 0 4px;
     display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
@@ -382,6 +405,7 @@
     body { background: #fff; padding: 0; }
     .ticket { box-shadow: none; border-color: #ddd; }
     .copy, .toast { display: none; }
+    .payreq { display: none !important; }
   }
 </style>
 </head>
@@ -500,12 +524,14 @@
       </div>
       <p class="hint">결제 여부는 세문당에서 확인하고 있습니다. 궁금하시면 아래 번호로 문의해 주세요.</p>
     </section>
+
+    <section class="list-box payreq" id="payReqBox"><h2>💸 입금 확인 요청</h2><p class="payreq-lead">입금하셨다면 아래 버튼을 눌러 주세요. 확인 요청이 세문당으로 바로 전달되고, 사장님이 확인하면 이 화면의 결제 상태가 '결제완료'로 바뀝니다.</p><div class="payreq-banner" id="payReqBanner" hidden></div><div id="payReqForm"><label class="payreq-label" for="payReqName">입금자명 <span>— 통장에 찍히는 이름이 다를 때만 적어 주세요</span></label><input type="text" class="payreq-name" id="payReqName" maxlength="30" autocomplete="name" placeholder="입금자명 (다를 경우 입력)" value="" /><div class="payreq-row"><button type="button" class="btn-payreq" id="payReqBtn">💸 입금했어요 · 확인 요청</button><span class="payreq-status" id="payReqStatus">요청 금액: 금액 미정 (VAT 포함)</span></div></div><div class="cmt-msg" id="payReqMsg" role="status" aria-live="polite"></div><div class="payreq-row" id="payReqFallback" hidden><button type="button" class="btn-ghost" id="payReqRetry">📨 확인 요청 다시 보내기</button><button type="button" class="btn-ghost" id="payReqCopy">📋 요청 내용 복사</button></div><p class="cmt-note">요청 시각과 입금자명은 이 브라우저에만 저장되고, 확인 요청 내용은 메일로 세문당에 전달됩니다.</p></section>
   </article>
 
   <footer>
     <a href="tel:01051961112">문의 전화 010-5196-1112</a>
     <span>·</span>
-    <span>안내 기준 2026-12-12 22:53</span>
+    <span>안내 기준 2026-12-12 23:38</span>
     <span class="stamp">SEOMOONDANG</span>
   </footer>
 </div>
@@ -855,6 +881,6 @@
 </script>
 <!-- 관리자 페이지(data/orders.json)에서 바꾼 내용을 이 페이지에 바로 반영 -->
 <script>window.SMD_SLUG = "outdoor";</script>
-<script src="../assets/status-live.js?v=20261212f" defer></script>
+<script src="../assets/status-live.js?v=20261212g" defer></script>
 </body>
 </html>

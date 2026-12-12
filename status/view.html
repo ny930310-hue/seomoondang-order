@@ -982,6 +982,12 @@
 
     if (cfm && cfm.at) {
       showConfirmed(cfm.sentAt ? { text: "✅ 확정 완료 · " + cfm.at + "에 확정하고 메일을 보냈습니다.", kind: "ok" } : null);
+      if (!cfm.sentAt) {
+        fb.hidden = false;
+        retryBtn.hidden = false;
+        statusEl.textContent = "✅ 확정 완료 · " + cfm.at + " · 메일 미전송";
+        msg("확정은 저장되어 있습니다. 확정 내용을 세문당에 보내려면 [📨 확정 메일 다시 보내기]를 눌러 주세요.", "info");
+      }
     } else {
       agree.addEventListener("change", function () { btn.disabled = !agree.checked; });
       btn.addEventListener("click", function () {

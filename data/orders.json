@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T22:09:23+09:00",
+  "updatedAt": "2026-12-12T22:29:05+09:00",
   "stages": [
     "접수",
     "제작 중",
@@ -18,7 +18,7 @@
       "qty": "",
       "due": "2026-12-15T22:07",
       "created": "2026-12-12",
-      "stage": 0,
+      "stage": 4,
       "payment": "결제완료",
       "amount": 66000,
       "items": [
@@ -46,7 +46,7 @@
         "finishes": [],
         "shipChecks": []
       },
-      "updatedAt": "2026-12-12T22:08:59+09:00"
+      "updatedAt": "2026-12-12T22:29:05+09:00"
     },
     {
       "slug": "bonbit",

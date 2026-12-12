@@ -2181,7 +2181,6 @@
     }
     try { localStorage.setItem(KEY_BIZ, JSON.stringify(BIZ)); } catch (e) {}
     if (!$("printWrap").hidden) drawPrint();
-    if (!$("list").hidden) render();
   }
   $("bizSave").addEventListener("click", function () {
     var next = {};

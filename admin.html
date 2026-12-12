@@ -258,6 +258,83 @@
   .foot-note { font-size: 11.5px; color: var(--muted); padding: 14px 2px 4px; line-height: 1.6; }
   .foot-note a { color: var(--ink-2); }
 
+  /* ---------- 납품 예정 (달력 선택기) ---------- */
+  .dueline { display: flex; gap: 6px; align-items: stretch; }
+  .duebtn {
+    flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 7px;
+    height: 46px; padding: 0 11px; text-align: left; cursor: pointer;
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    font-size: 14px; font-weight: 700; color: var(--ink);
+    white-space: nowrap; overflow: hidden;
+  }
+  .duebtn .ic { flex: none; font-size: 15px; }
+  .duebtn .duetxt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .duebtn.empty .duetxt { color: var(--muted); font-weight: 600; }
+  .duebtn:active { background: #fcfbf7; border-color: #cfc9ba; }
+  .duecal-btn {
+    flex: none; height: 46px; padding: 0 12px; cursor: pointer;
+    background: var(--accent-soft); border: 1px solid #cfe6e1; border-radius: 10px;
+    color: var(--accent); font-size: 13px; font-weight: 800; white-space: nowrap;
+  }
+  .duecal-btn:active { transform: translateY(1px); }
+
+  /* 달력 팝업 */
+  .cal-bg { z-index: 80; }
+  .cal-sheet { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .cal-sheet .lead { margin-bottom: 10px; }
+  .cal-monbar { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; }
+  .cal-mon { flex: 1; text-align: center; font-size: 16.5px; font-weight: 800; letter-spacing: -.01em; }
+  .cal-nav {
+    width: 46px; height: 46px; flex: none; border-radius: 12px; cursor: pointer;
+    background: #fff; border: 1px solid var(--line); color: var(--ink-2);
+    font-size: 22px; font-weight: 700; line-height: 1;
+  }
+  .cal-nav:active { background: var(--accent-soft); border-color: #cfe6e1; }
+  .cal-dow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0 0 4px; }
+  .cal-dow span { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); }
+  .cal-dow span.sun { color: var(--danger); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-day {
+    height: 46px; border-radius: 11px; border: 1px solid transparent; background: #fff;
+    font-size: 15px; font-weight: 700; color: var(--ink); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cal-day:active { background: var(--accent-soft); }
+  .cal-day.blank { background: transparent; border-color: transparent; cursor: default; }
+  .cal-day.today { border-color: var(--accent); color: var(--accent); }
+  .cal-day.weekend { color: var(--danger); }
+  .cal-day.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cal-day.sel.today { box-shadow: 0 0 0 3px rgba(15,118,110,.18); }
+  .cal-legend { display: flex; align-items: center; gap: 6px; margin: 9px 0 0; font-size: 11px; color: var(--muted); font-weight: 700; }
+  .cal-legend i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+  .cal-legend i.td { border: 1.5px solid var(--accent); }
+  .cal-legend i.sl { background: var(--accent); }
+  .cal-legend .sp { flex: 1; }
+  .cal-today-btn {
+    flex: none; height: 44px; padding: 0 13px; border-radius: 11px; cursor: pointer;
+    background: #fff; border: 1px solid var(--line); font-size: 13px; font-weight: 800; color: var(--ink-2);
+  }
+  .cal-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .cal-quick button {
+    height: 42px; border-radius: 10px; border: 1px solid var(--line); background: #fff;
+    font-size: 13.5px; font-weight: 800; color: var(--ink-2); cursor: pointer; white-space: nowrap;
+  }
+  .cal-quick button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  #calQuick button[data-t=""] { grid-column: span 2; }
+  .cal-timerow { display: flex; gap: 8px; margin-top: 8px; align-items: stretch; }
+  .cal-timerow input {
+    flex: 1; min-width: 0; height: 44px; border-radius: 10px; border: 1px solid var(--line);
+    background: #fff; padding: 0 11px; font-size: 15px; font-weight: 700; outline: none;
+  }
+  .cal-timerow input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15,118,110,.1); }
+  .cal-sum {
+    margin: 10px 0; padding: 11px 12px; border-radius: 11px; background: var(--accent-soft);
+    color: var(--accent); font-size: 13.5px; font-weight: 800; line-height: 1.45;
+  }
+  .cal-sum.empty { background: #f4f2ec; color: var(--muted); }
+  .cal-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .cal-sub .btn { height: 42px; font-size: 12.5px; padding: 0 8px; }
+
   /* ---------- 저장 바 ---------- */
   .savebar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
@@ -570,7 +647,14 @@
       </div>
       <label class="fld"><span>단가 (원 · VAT 별도)</span><input id="nPrice" type="number" min="0" inputmode="numeric" placeholder="0" /></label>
       <span class="hintline" id="nTotalPreview">공급가액 0원 · 부가세 0원 · 합계 0원</span>
-      <label class="fld"><span>납품 예정</span><input id="nDue" type="datetime-local" /></label>
+      <div class="fld"><span>납품 예정</span>
+        <div class="dueline">
+          <button type="button" class="duebtn empty" id="nDueBtn"><span class="ic">📅</span><span class="duetxt">날짜 선택</span></button>
+          <button type="button" class="duecal-btn" id="nDueCal" aria-label="달력 열기">📅 달력</button>
+        </div>
+        <input id="nDue" type="hidden" />
+        <span class="hintline">달력에서 날짜를 누르고 시간을 고르면 됩니다.</span>
+      </div>
       <div class="row2">
         <label class="fld" style="margin:0"><span>결제 상태</span>
           <select id="nPayment">
@@ -636,6 +720,48 @@
   <div class="ps-scroll">
     <div class="ps-pane" id="psWork"></div>
     <div class="ps-pane" id="psInv" hidden></div>
+  </div>
+</div>
+
+<div class="sheet-bg cal-bg" id="calSheet" hidden>
+  <div class="sheet cal-sheet">
+    <button type="button" class="close" id="calClose" aria-label="닫기">✕</button>
+    <h2>납품 예정 고르기</h2>
+    <p class="lead">날짜를 누르고 시간을 고른 뒤 [이 날짜로 적용]을 누르세요.</p>
+    <div class="grp">
+      <div class="cal-monbar">
+        <button type="button" class="cal-nav" id="calPrev" aria-label="이전 달">‹</button>
+        <div class="cal-mon" id="calMonth">2026년 12월</div>
+        <button type="button" class="cal-nav" id="calNext" aria-label="다음 달">›</button>
+      </div>
+      <div class="cal-dow">
+        <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sun">토</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend">
+        <i class="td"></i>오늘 <i class="sl"></i>선택 <span class="sp"></span>
+        <button type="button" class="cal-today-btn" id="calToday">오늘로</button>
+      </div>
+    </div>
+    <div class="grp">
+      <h3>시간</h3>
+      <div class="cal-quick" id="calQuick">
+        <button type="button" data-t="09:00">09:00</button>
+        <button type="button" data-t="12:00">12:00</button>
+        <button type="button" data-t="15:00">15:00</button>
+        <button type="button" data-t="18:00">18:00</button>
+        <button type="button" data-t="">시간 미정</button>
+      </div>
+      <div class="cal-timerow">
+        <input type="time" id="calTimeInput" step="60" aria-label="시간" />
+      </div>
+    </div>
+    <div class="cal-sum empty" id="calSum">날짜를 먼저 선택해 주세요.</div>
+    <button type="button" class="btn green wide" id="calApply">이 날짜로 적용</button>
+    <div class="cal-sub">
+      <button type="button" class="btn line" id="calDateOnly">날짜만 (시간 미정)</button>
+      <button type="button" class="btn danger" id="calClear">미정으로 지우기</button>
+    </div>
   </div>
 </div>
 
@@ -706,6 +832,34 @@
     var out = Number(m[2]) + ". " + Number(m[3]) + ". (" + "일월화수목금토".charAt(d.getDay()) + ")";
     if (m[4]) out += " " + m[4] + ":" + m[5];
     return out;
+  }
+
+  /* ---------- 납품 예정: 저장된 값 파싱·표시 (달력 선택기) ---------- */
+  function pad2(n) { n = Number(n) || 0; return (n < 10 ? "0" : "") + n; }
+  // 'YYYY-MM-DDTHH:MM' · 'YYYY-MM-DD' · 그 밖의 문자열을 안전하게 파싱
+  function parseDue(v) {
+    var s = String(v == null ? "" : v).trim();
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}):(\d{2}))?/.exec(s);
+    if (!m) return { date: "", time: "", raw: s };
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (!y || mo < 1 || mo > 12 || d < 1 || d > 31) return { date: "", time: "", raw: s };
+    var time = m[4] != null ? pad2(Math.min(23, Number(m[4]))) + ":" + m[5] : "";
+    return { date: y + "-" + pad2(mo) + "-" + pad2(d), time: time, raw: s };
+  }
+  function dueLabel(v) {
+    var p = parseDue(String(v == null ? "" : v));
+    if (!p.date) return { text: p.raw || "날짜 선택", empty: true };
+    return { text: dueText(p.date + (p.time ? "T" + p.time : "")) + (p.time ? "" : " · 시간 미정"), empty: false };
+  }
+  function dueBtnInner(v) {
+    return '<span class="ic">📅</span><span class="duetxt">' + esc(dueLabel(v).text) + "</span>";
+  }
+  function dueLineHtml(v) {
+    var l = dueLabel(String(v == null ? "" : v));
+    return '<div class="dueline">' +
+      '<button type="button" class="duebtn' + (l.empty ? " empty" : "") + '" data-act="dueopen">' + dueBtnInner(v) + '</button>' +
+      '<button type="button" class="duecal-btn" data-act="dueopen" aria-label="달력 열기">📅 달력</button>' +
+      "</div>";
   }
   function todayText() {
     var d = new Date(Date.now() + 9 * 3600 * 1000);
@@ -1227,11 +1381,11 @@
       (telHref(o.phone) ? "" : " hidden") + '>📞 전화</a></div>' +
       '<span class="hintline">손님 페이지에는 표시되지 않습니다. 입력 후 바로 통화할 수 있어요.</span></div>' +
       '<div class="grp"><div class="glabel">일정 · 수령</div>' +
-      '<div class="row2">' +
-      '<label class="fld" style="margin:0"><span>납품 예정</span><input data-field="due" type="datetime-local" value="' + esc(o.due) + '" /></label>' +
+      '<div class="fld"><span>납품 예정</span>' + dueLineHtml(o.due) + "</div>" +
+      '<div class="row2" style="margin-top:8px">' +
       '<label class="fld" style="margin:0"><span>수령 방법</span><input data-field="shipMethod" value="' + esc(o.shipMethod) + '" placeholder="택배 / 직접배송 / 방문수령" /></label>' +
+      '<label class="fld" style="margin:0"><span>송장 (택배사·번호)</span><input data-field="tracking" value="' + esc(o.tracking) + '" placeholder="예) CJ 1234-5678" /></label>' +
       "</div>" +
-      '<label class="fld"><span>송장 (택배사·번호)</span><input data-field="tracking" value="' + esc(o.tracking) + '" placeholder="예) CJ 1234-5678-9012" /></label>' +
       '<label class="fld"><span>고객 안내 문구 <em style="font-style:normal;color:var(--accent)">— 손님 페이지에 보입니다</em></span>' +
       '<textarea data-field="note" placeholder="예) 축결혼 500매, 부의 500매 구분 포장">' + esc(o.note) + "</textarea></label>" +
       '<label class="fld"><span>작업 메모 <em style="font-style:normal;color:var(--muted)">— 관리자만 봅니다</em></span>' +
@@ -1506,6 +1660,7 @@
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !$("printWrap").hidden) closePrint();
+    if (e.key === "Escape" && !$("calSheet").hidden) closeCal();
   });
 
   /* ------------------------------------------------------------------ 카드 조작 */
@@ -1522,6 +1677,10 @@
     if (act === "toggle") {
       expanded[slug] = !expanded[slug];
       rerenderCard(slug);
+      return;
+    }
+    if (act === "dueopen") {
+      openCal({ mode: "card", slug: slug, value: o.due });
       return;
     }
     if (act === "stage") {
@@ -1783,6 +1942,143 @@
   $("settingsBtn").addEventListener("click", function () { openSheet("settingsSheet"); });
   $("addBtn").addEventListener("click", function () { openSheet("newSheet"); });
 
+  /* ------------------------------------------------------------------ 납품 예정 달력 선택기 */
+  var CAL = { mode: "", slug: "", y: 0, m: 0, date: "", time: "" };
+
+  function kstToday() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() };
+  }
+  function dateStr(y, m, d) { return y + "-" + pad2(m + 1) + "-" + pad2(d); }
+  function calOut() {
+    if (!CAL.date) return "";
+    return CAL.time ? CAL.date + "T" + CAL.time : CAL.date;
+  }
+  function renderCal() {
+    var t = kstToday();
+    $("calMonth").textContent = CAL.y + "년 " + (CAL.m + 1) + "월";
+    var first = new Date(CAL.y, CAL.m, 1).getDay();
+    var days = new Date(CAL.y, CAL.m + 1, 0).getDate();
+    var html = "";
+    for (var i = 0; i < first; i++) html += '<span class="cal-day blank"></span>';
+    for (var d = 1; d <= days; d++) {
+      var ds = dateStr(CAL.y, CAL.m, d);
+      var dow = new Date(CAL.y, CAL.m, d).getDay();
+      var cls = ["cal-day"];
+      if (dow === 0 || dow === 6) cls.push("weekend");
+      if (CAL.y === t.y && CAL.m === t.m && d === t.d) cls.push("today");
+      if (CAL.date === ds) cls.push("sel");
+      html += '<button type="button" class="' + cls.join(" ") + '" data-d="' + ds + '">' + d + "</button>";
+    }
+    $("calGrid").innerHTML = html;
+    Array.prototype.forEach.call($("calQuick").children, function (b) {
+      b.classList.toggle("on", (b.getAttribute("data-t") || "") === (CAL.time || ""));
+    });
+    if ($("calTimeInput").value !== (CAL.time || "")) $("calTimeInput").value = CAL.time || "";
+    var sum = $("calSum");
+    if (!CAL.date) {
+      sum.className = "cal-sum empty";
+      sum.textContent = "날짜를 먼저 선택해 주세요.";
+    } else {
+      sum.className = "cal-sum";
+      sum.innerHTML = esc(dueText(calOut()) || calOut()) +
+        '<br /><span style="font-weight:700;opacity:.8">' + esc(calOut()) + "</span>";
+    }
+  }
+  function openCal(opt) {
+    opt = opt || {};
+    CAL.mode = opt.mode || "card";
+    CAL.slug = opt.slug || "";
+    var p = parseDue(String(opt.value == null ? "" : opt.value));
+    var t = kstToday();
+    CAL.date = p.date;
+    CAL.time = p.time;
+    if (p.date) { CAL.y = Number(p.date.slice(0, 4)); CAL.m = Number(p.date.slice(5, 7)) - 1; }
+    else { CAL.y = t.y; CAL.m = t.m; }
+    renderCal();
+    $("calSheet").hidden = false;
+  }
+  function closeCal() { $("calSheet").hidden = true; }
+  function refreshNDueBtn() {
+    var btn = $("nDueBtn");
+    if (!btn) return;
+    var v = $("nDue").value || "";
+    btn.innerHTML = dueBtnInner(v);
+    btn.classList.toggle("empty", dueLabel(v).empty);
+  }
+  function commitCal(out) {
+    if (CAL.mode === "new") { $("nDue").value = out; refreshNDueBtn(); return; }
+    var o = findOrder(CAL.slug);
+    if (!o) return;
+    o.due = out;
+    var card = document.querySelector('.card[data-slug="' + CAL.slug.replace(/"/g, '\\"') + '"]');
+    var btn = card && card.querySelector(".duebtn");
+    if (btn) {
+      btn.innerHTML = dueBtnInner(out);
+      btn.classList.toggle("empty", dueLabel(out).empty);
+    }
+    updateDirty();
+  }
+  $("calPrev").addEventListener("click", function () {
+    CAL.m--;
+    if (CAL.m < 0) { CAL.m = 11; CAL.y--; }
+    renderCal();
+  });
+  $("calNext").addEventListener("click", function () {
+    CAL.m++;
+    if (CAL.m > 11) { CAL.m = 0; CAL.y++; }
+    renderCal();
+  });
+  $("calToday").addEventListener("click", function () {
+    var t = kstToday();
+    CAL.y = t.y; CAL.m = t.m; CAL.date = dateStr(t.y, t.m, t.d);
+    renderCal();
+  });
+  $("calGrid").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-d]");
+    if (!b) return;
+    CAL.date = b.getAttribute("data-d");
+    renderCal();
+  });
+  $("calQuick").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-t]");
+    if (!b) return;
+    CAL.time = b.getAttribute("data-t") || "";
+    renderCal();
+  });
+  $("calTimeInput").addEventListener("input", function () {
+    CAL.time = this.value || "";
+    renderCal();
+  });
+  $("calApply").addEventListener("click", function () {
+    if (!CAL.date) { toast("날짜를 먼저 선택해 주세요."); return; }
+    var out = calOut(), withTime = !!CAL.time, isNew = CAL.mode === "new";
+    commitCal(out);
+    closeCal();
+    var label = dueText(out) || out;
+    toast((isNew ? "납품 예정: " : "납품 예정을 ") + label + (withTime ? "" : " (시간 미정)") +
+      (isNew ? " 으로 넣었습니다." : " 으로 바꿨습니다. 💾 저장을 눌러 반영하세요."), 3800);
+  });
+  $("calDateOnly").addEventListener("click", function () {
+    if (!CAL.date) { toast("날짜를 먼저 선택해 주세요."); return; }
+    var d = CAL.date, isNew = CAL.mode === "new";
+    CAL.time = "";
+    commitCal(d);
+    closeCal();
+    toast((isNew ? "납품 예정: " : "납품 예정을 ") + (dueText(d) || d) + " (시간 미정)" +
+      (isNew ? " 으로 넣었습니다." : " 으로 바꿨습니다. 💾 저장을 눌러 반영하세요."), 3800);
+  });
+  $("calClear").addEventListener("click", function () {
+    var isNew = CAL.mode === "new";
+    CAL.date = ""; CAL.time = "";
+    commitCal("");
+    closeCal();
+    toast(isNew ? "납품 예정을 비웠습니다." : "납품 예정을 미정으로 비웠습니다. 💾 저장을 눌러 반영하세요.", 3200);
+  });
+  $("calClose").addEventListener("click", closeCal);
+  $("nDueBtn").addEventListener("click", function () { openCal({ mode: "new", value: $("nDue").value }); });
+  $("nDueCal").addEventListener("click", function () { openCal({ mode: "new", value: $("nDue").value }); });
+
   /* ------------------------------------------------------------------ 토큰 */
   function tokenMsg(text, kind) {
     var el = $("tokenMsg");
@@ -1948,6 +2244,7 @@
     render();
     closeSheet("newSheet");
     ["nClient", "nPhone", "nTitle", "nSpec", "nQty", "nUnit", "nPrice", "nDue", "nSlug"].forEach(function (id) { $(id).value = ""; });
+    refreshNDueBtn();
     $("nStage").value = "0";
     $("nPayment").value = "미결제";
     previewSlug();

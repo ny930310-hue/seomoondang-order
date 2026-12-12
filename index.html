@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>세문당 제작 발주서 (A4)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 12px 96px;
+      background: #eceae4;
+      color: #18181b;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      line-height: 1.45;
+    }
+
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 14px;
+      background: #ffffff;
+      border: 1px solid #d6d3cb;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .toolbar-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #52525b;
+    }
+
+    .toolbar-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid #d4d4d8;
+      background: #ffffff;
+      color: #18181b;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: #18181b;
+      color: #ffffff;
+      border-color: #18181b;
+    }
+
+    .btn.accent {
+      background: #0f766e;
+      color: #ffffff;
+      border-color: #0f766e;
+    }
+
+    .a4-sheet {
+      width: 100%;
+      max-width: 210mm;
+      min-height: 273mm;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #d4d0c7;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+      padding: 16mm 14mm;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 2.5px solid #18181b;
+      padding-bottom: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #52525b;
+    }
+
+    .sheet-title {
+      margin: 2px 0 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .date-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      text-align: right;
+    }
+
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .date-row input {
+      border: 1px solid #d4d4d8;
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+
+    .sec-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #18181b;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    table.info-table, table.items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.info-table th, table.info-table td,
+    table.items-table th, table.items-table td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
+      vertical-align: middle;
+    }
+
+    table.info-table th, table.items-table th {
+      background: #f4f4f5;
+      font-weight: 700;
+      color: #27272a;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    table.info-table th {
+      width: 96px;
+    }
+
+    .cell-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-family: inherit;
+      color: #18181b;
+      outline: none;
+      padding: 2px 0;
+    }
+
+    .cell-input.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cell-input:focus {
+      background: #f8fafc;
+    }
+
+    .ship-radios {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .ship-radios label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .finish-grid {
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .finish-checks {
+      display: flex;
+      gap: 10px 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .finish-checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .note-area {
+      width: 100%;
+      min-height: 64px;
+      border: 1px solid #e4e4e7;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+    }
+
+    .total-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 14px;
+      padding: 9px 12px;
+      background: #f4f4f5;
+      border: 1px solid #cbd5e1;
+      border-top: none;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .pay-box {
+      margin-top: auto;
+      border: 2px solid #18181b;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fafaf9;
+    }
+
+    .pay-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .pay-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #52525b;
+    }
+
+    .pay-account {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .pay-sub {
+      font-size: 12px;
+      color: #52525b;
+    }
+
+    .pay-toast, .copy-toast {
+      font-size: 12px;
+      color: #0f766e;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    @media screen and (max-width: 640px) {
+      body {
+        padding: 10px 8px 80px;
+      }
+      .a4-sheet {
+        padding: 14px 10px;
+        min-height: auto;
+      }
+      .sheet-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .date-box {
+        width: 100%;
+        text-align: left;
+      }
+      .date-row {
+        justify-content: flex-start;
+      }
+      table.info-table, table.info-table tbody, table.info-table tr, table.info-table th, table.info-table td {
+        display: block;
+        width: 100% !important;
+      }
+      table.info-table th {
+        text-align: left;
+        font-size: 11.5px;
+        padding: 5px 8px;
+      }
+      table.info-table td {
+        padding: 6px 8px;
+      }
+      table.items-table {
+        table-layout: fixed;
+        font-size: 11px;
+      }
+      table.items-table th, table.items-table td {
+        padding: 5px 3px;
+        word-break: break-word;
+      }
+      .cell-input {
+        font-size: 11.5px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .a4-sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        min-height: auto;
+      }
+      .note-area {
+        border: none;
+        padding: 4px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <span class="toolbar-title">세문당 발주서 폼 (모바일·PC 겸용)</span>
+    <div class="toolbar-btns">
+      <button type="button" class="btn" id="sampleBtn">예시 채우기</button>
+      <button type="button" class="btn" id="clearBtn">초기화</button>
+      <button type="button" class="btn accent" id="copyTextBtn">발주 내용 복사</button>
+      <a href="tel:01051961112" class="btn primary" style="text-decoration:none;display:inline-flex;align-items:center;">전화 문의</a>
+      <button type="button" class="btn" id="printBtn">PDF 저장</button>
+    </div>
+  </div>
+
+  <div class="a4-sheet">
+    <header class="sheet-header">
+      <div>
+        <div class="brand-tag">· 세 문 당 ·</div>
+        <h1 class="sheet-title">제작 발주서</h1>
+      </div>
+      <div class="date-box">
+        <div class="date-row">
+          <span>발주일</span>
+          <input type="date" id="orderDate" value="2026-12-12" />
+        </div>
+        <div class="date-row">
+          <span>납품 희망일</span>
+          <input type="date" id="dueDate" value="2026-12-16" />
+        </div>
+      </div>
+    </header>
+
+    <section>
+      <h2 class="sec-title">1. 발주자 · 수령 정보</h2>
+      <table class="info-table">
+        <tr>
+          <th>업체명 / 성함</th>
+          <td><input type="text" class="cell-input" id="custName" value="일성하이스코" placeholder="업체명 또는 성함" /></td>
+          <th>연락처</th>
+          <td><input type="text" class="cell-input" id="custPhone" value="010-1234-5678" placeholder="010-0000-0000" /></td>
+        </tr>
+        <tr>
+          <th>수령 방법</th>
+          <td colspan="3">
+            <div class="ship-radios">
+              <label><input type="radio" name="shipMethod" value="택배" checked /> 택배</label>
+              <label><input type="radio" name="shipMethod" value="직접배송" /> 직접배송</label>
+              <label><input type="radio" name="shipMethod" value="방문수령" /> 방문수령</label>
+              <label><input type="radio" name="shipMethod" value="퀵·화물" /> 퀵·화물</label>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th>배송 주소</th>
+          <td colspan="3"><input type="text" class="cell-input" id="custAddr" value="예시) 서울시 중구 을지로 00길 00, 3층" placeholder="택배·배송 시 받으실 주소" /></td>
+        </tr>
+      </table>
+    </section>
+
+    <section>
+      <h2 class="sec-title">
+        <span>2. 제작 품목 내역</span>
+        <button type="button" class="btn no-print" id="addRowBtn" style="padding:3px 9px;font-size:11.5px;">+ 품목 행 추가</button>
+      </h2>
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="width:32%;">품목명</th>
+            <th style="width:24%;">규격 / 용지</th>
+            <th style="width:12%;">수량</th>
+            <th style="width:16%;">단가(원)</th>
+            <th style="width:16%;">금액(원)</th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody">
+          <tr>
+            <td><input type="text" class="cell-input item-name" value="이중봉투 (축결혼)" /></td>
+            <td><input type="text" class="cell-input item-spec" value="대봉투 · 모조 120g" /></td>
+            <td><input type="number" class="cell-input num item-qty" value="500" min="0" /></td>
+            <td><input type="number" class="cell-input num item-price" value="180" min="0" /></td>
+            <td><input type="text" class="cell-input num item-sum" value="90,000" readonly /></td>
+          </tr>
+          <tr>
+            <td><input type="text" class="cell-input item-name" value="이중봉투 (부의)" /></td>
+            <td><input type="text" class="cell-input item-spec" value="대봉투 · 모조 120g" /></td>
+            <td><input type="number" class="cell-input num item-qty" value="500" min="0" /></td>
+            <td><input type="number" class="cell-input num item-price" value="180" min="0" /></td>
+            <td><input type="text" class="cell-input num item-sum" value="90,000" readonly /></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="total-bar">
+        <span>합계 금액 (VAT 별도/포함 협의)</span>
+        <span id="grandTotal">180,000원</span>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="sec-title">3. 후가공 · 작업 요청사항 ("이렇게 해주세요")</h2>
+      <div class="finish-grid">
+        <div class="finish-checks" id="finishChecks">
+          <label><input type="checkbox" value="무광코팅" /> 무광코팅</label>
+          <label><input type="checkbox" value="유광코팅" /> 유광코팅</label>
+          <label><input type="checkbox" value="재단" checked /> 재단</label>
+          <label><input type="checkbox" value="도무송(칼선)" /> 도무송(칼선)</label>
+          <label><input type="checkbox" value="접지" checked /> 접지</label>
+          <label><input type="checkbox" value="오시" /> 오시</label>
+          <label><input type="checkbox" value="타공" /> 타공</label>
+          <label><input type="checkbox" value="제본" /> 제본</label>
+        </div>
+        <textarea class="note-area" id="requestNote" placeholder="색감, 인쇄 위치, 포장 방법 등 요청사항을 자세히 적어 주세요.">축결혼 봉투와 부의 봉투가 섞이지 않게 각각 별도 박스로 구분 포장 부탁드립니다.</textarea>
+      </div>
+    </section>
+
+    <section class="pay-box">
+      <div class="pay-info">
+        <div class="pay-title">· 세문당 · 계좌이체 안내</div>
+        <div class="pay-account" style="user-select:all;">농협은행 351-1321-4350-73 (예금주: 이선록)</div>
+        <div class="pay-sub">입금 후 발주서(PDF 또는 복사 내용)를 카톡/문자로 보내 주시면 제작 진행됩니다.</div>
+      </div>
+      <div class="no-print" style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="btn" id="copyAcctBtn">계좌번호 복사</button>
+        <span class="copy-toast" id="copyToast"></span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      function recalc() {
+        let total = 0;
+        document.querySelectorAll("#itemsBody tr").forEach((tr) => {
+          const qty = Number(tr.querySelector(".item-qty")?.value || 0);
+          const price = Number(tr.querySelector(".item-price")?.value || 0);
+          const sum = qty * price;
+          total += sum;
+          const sumEl = tr.querySelector(".item-sum");
+          if (sumEl) sumEl.value = sum ? sum.toLocaleString() : "";
+        });
+        document.getElementById("grandTotal").textContent = total.toLocaleString() + "원";
+      }
+
+      document.getElementById("itemsBody").addEventListener("input", recalc);
+
+      document.getElementById("addRowBtn").addEventListener("click", () => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="text" class="cell-input item-name" placeholder="품목명" /></td>
+          <td><input type="text" class="cell-input item-spec" placeholder="규격 / 용지" /></td>
+          <td><input type="number" class="cell-input num item-qty" min="0" placeholder="0" /></td>
+          <td><input type="number" class="cell-input num item-price" min="0" placeholder="0" /></td>
+          <td><input type="text" class="cell-input num item-sum" readonly /></td>
+        `;
+        document.getElementById("itemsBody").appendChild(tr);
+      });
+
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        document.getElementById("custName").value = "";
+        document.getElementById("custPhone").value = "";
+        document.getElementById("custAddr").value = "";
+        document.getElementById("requestNote").value = "";
+        document.querySelectorAll("#finishChecks input[type='checkbox']").forEach((c) => { c.checked = false; });
+        document.getElementById("itemsBody").innerHTML = `
+          <tr>
+            <td><input type="text" class="cell-input item-name" placeholder="품목명" /></td>
+            <td><input type="text" class="cell-input item-spec" placeholder="규격 / 용지" /></td>
+            <td><input type="number" class="cell-input num item-qty" min="0" placeholder="0" /></td>
+            <td><input type="number" class="cell-input num item-price" min="0" placeholder="0" /></td>
+            <td><input type="text" class="cell-input num item-sum" readonly /></td>
+          </tr>
+        `;
+        recalc();
+      });
+
+      function copyFallback(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.top = "0";
+        ta.style.left = "0";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function buildOrderText() {
+        const name = document.getElementById("custName").value.trim() || "(미입력)";
+        const phone = document.getElementById("custPhone").value.trim() || "(미입력)";
+        const due = document.getElementById("dueDate").value || "(미정)";
+        const ship = document.querySelector("input[name='shipMethod']:checked")?.value || "택배";
+        const addr = document.getElementById("custAddr").value.trim();
+        const fins = Array.from(document.querySelectorAll("#finishChecks input:checked")).map((c) => c.value);
+        const note = document.getElementById("requestNote").value.trim();
+        const items = [];
+        document.querySelectorAll("#itemsBody tr").forEach((tr) => {
+          const it = tr.querySelector(".item-name")?.value.trim();
+          const sp = tr.querySelector(".item-spec")?.value.trim();
+          const qt = tr.querySelector(".item-qty")?.value;
+          const sm = tr.querySelector(".item-sum")?.value;
+          if (it) items.push(`- ${it}${sp ? ` (${sp})` : ""} × ${qt || 0} / ${sm ? sm + "원" : "-"}`);
+        });
+        const total = document.getElementById("grandTotal").textContent;
+        return [
+          "[세문당 제작 발주서]",
+          `업체/성함: ${name} (${phone})`,
+          `납품 희망일: ${due} · 수령: ${ship}${addr ? ` (${addr})` : ""}`,
+          "품목:",
+          ...(items.length ? items : ["- (미입력)"]),
+          `합계: ${total}`,
+          `후가공: ${fins.length ? fins.join(", ") : "없음"}`,
+          note ? `요청사항: ${note}` : "",
+          "입금계좌: 농협은행 351-1321-4350-73 (이선록)"
+        ].filter(Boolean).join("\n");
+      }
+
+      document.getElementById("sampleBtn").addEventListener("click", () => {
+        document.getElementById("custName").value = "일성하이스코";
+        document.getElementById("custPhone").value = "010-1234-5678";
+        document.getElementById("custAddr").value = "예시) 서울시 중구 을지로 00길 00";
+        document.getElementById("requestNote").value = "축결혼 봉투와 부의 봉투가 섞이지 않게 각각 별도 박스로 구분 포장 부탁드립니다.";
+        document.getElementById("itemsBody").innerHTML = `
+          <tr>
+            <td><input type="text" class="cell-input item-name" value="이중봉투 (축결혼)" /></td>
+            <td><input type="text" class="cell-input item-spec" value="대봉투 · 모조 120g" /></td>
+            <td><input type="number" class="cell-input num item-qty" value="500" min="0" /></td>
+            <td><input type="number" class="cell-input num item-price" value="180" min="0" /></td>
+            <td><input type="text" class="cell-input num item-sum" value="90,000" readonly /></td>
+          </tr>
+          <tr>
+            <td><input type="text" class="cell-input item-name" value="이중봉투 (부의)" /></td>
+            <td><input type="text" class="cell-input item-spec" value="대봉투 · 모조 120g" /></td>
+            <td><input type="number" class="cell-input num item-qty" value="500" min="0" /></td>
+            <td><input type="number" class="cell-input num item-price" value="180" min="0" /></td>
+            <td><input type="text" class="cell-input num item-sum" value="90,000" readonly /></td>
+          </tr>
+        `;
+        recalc();
+      });
+
+      document.getElementById("printBtn").addEventListener("click", () => {
+        window.print();
+      });
+
+      document.getElementById("copyAcctBtn").addEventListener("click", () => {
+        copyFallback("351-1321-4350-73");
+        document.getElementById("copyToast").textContent = "복사됨!";
+        setTimeout(() => { document.getElementById("copyToast").textContent = ""; }, 2000);
+      });
+
+      document.getElementById("copyTextBtn").addEventListener("click", () => {
+        copyFallback(buildOrderText());
+        const btn = document.getElementById("copyTextBtn");
+        btn.textContent = "복사 완료!";
+        setTimeout(() => { btn.textContent = "발주 내용 복사"; }, 2000);
+      });
+
+      recalc();
+    })();
+  </script>
+</body>
+</html>

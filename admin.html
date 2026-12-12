@@ -506,6 +506,75 @@
   .doc .totbox tr.grand th, .doc .totbox tr.grand td { background: #f1f1f1; font-size: 12.5px; }
   .doc .d-foot { margin-top: 12px; border-top: 1px solid #ccc; padding-top: 7px; font-size: 10.5px; color: #444; display: flex; justify-content: space-between; gap: 10px; }
 
+  /* ---------- 견적서 · 거래명세서 (모던 A4) ---------- */
+  .doc.mdoc {
+    width: 100%; max-width: 210mm; aspect-ratio: 210 / 297; margin: 0 auto;
+    padding: 6.4% 7.2% 5.4%; background: #fff; color: #111;
+    font-family: "Helvetica Neue", Helvetica, Arial, "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 10.2px; line-height: 1.5;
+    display: flex; flex-direction: column;
+    box-shadow: 0 14px 40px -20px rgba(0,0,0,.6);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .mdoc * { box-sizing: border-box; }
+  .mdoc .m-top { display: flex; align-items: flex-start; gap: 10mm; }
+  .mdoc .m-title {
+    margin: 0; font-size: 33px; line-height: .92; font-weight: 900; letter-spacing: -.6px;
+    text-transform: uppercase; color: #0b0b0b;
+  }
+  .mdoc .m-no { margin-top: 8px; font-size: 9.5px; color: #8c8c8c; letter-spacing: .05em; }
+  .mdoc .m-brand { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: none; }
+  .mdoc .m-brand svg { display: block; width: 27px; height: 19px; }
+  .mdoc .m-brand .wm { font-size: 12.5px; font-weight: 800; letter-spacing: .3em; text-indent: .3em; white-space: nowrap; }
+
+  .mdoc .m-meta { margin-top: 13mm; }
+  .mdoc .m-meta .mgrp { margin-bottom: 4.5mm; }
+  .mdoc .m-meta .mgrp:last-child { margin-bottom: 0; }
+  .mdoc .m-row { display: flex; align-items: baseline; gap: 8mm; padding: 1.2px 0; }
+  .mdoc .m-row .k { flex: none; width: 19mm; font-size: 10px; font-weight: 800; letter-spacing: .01em; color: #111; }
+  .mdoc .m-row .v { font-size: 10px; color: #1c1c1c; word-break: break-all; }
+  .mdoc .m-lead { margin: 8mm 0 0; font-size: 9.8px; color: #2a2a2a; }
+
+  .mdoc .m-items { width: 100%; border-collapse: collapse; margin-top: 2.5mm; table-layout: fixed; }
+  .mdoc .m-unit { margin-top: 9mm; text-align: right; font-size: 8.6px; color: #9a9a9a; letter-spacing: .02em; }
+  .mdoc .m-items thead th {
+    font-size: 9px; font-weight: 800; color: #111; letter-spacing: .04em; background: none;
+    padding: 0 0 5px; text-align: left; border: 0; border-bottom: 1px solid #111; vertical-align: bottom;
+  }
+  .mdoc .m-items tbody td {
+    padding: 6px 0; font-size: 10px; color: #1c1c1c; vertical-align: top;
+    border: 0; border-bottom: 1px solid #f0f0f0;
+  }
+  .mdoc .m-items tbody tr:last-child td { border-bottom: 1px solid #111; }
+  .mdoc .m-items th.n, .mdoc .m-items td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .mdoc .m-items .sub { display: block; font-size: 8.6px; color: #8a8a8a; margin-top: 1px; line-height: 1.35; }
+  .mdoc .m-items .empty td { border: 0; border-bottom: 1px solid #111; color: #9a9a9a; padding: 9px 0; }
+
+  .mdoc .m-total { margin: 11mm 0 0 auto; width: 78mm; }
+  .mdoc .m-total .tb { border-top: 2px solid #0b0b0b; padding-top: 2.4mm; }
+  .mdoc .m-total .tr { display: flex; justify-content: space-between; gap: 6mm; padding: 2.6px 1px; font-size: 10px; }
+  .mdoc .m-total .tr .k2 { font-weight: 700; color: #111; }
+  .mdoc .m-total .tr .v2 { font-variant-numeric: tabular-nums; }
+  .mdoc .m-total .grand { margin-top: 2.4mm; padding: 4.6px 6px; background: #e8e8e8; font-weight: 800; font-size: 10.4px; }
+  .mdoc .m-total .grand .k2 { font-weight: 800; }
+
+  .mdoc .m-memo { margin-top: 11mm; }
+  .mdoc .m-memo .lb { font-size: 9px; font-weight: 700; color: #3a3a3a; letter-spacing: .02em; margin-bottom: 4px; }
+  .mdoc .m-memo .box {
+    border: 1px solid #d6d6d6; min-height: 21mm; padding: 3mm 3.4mm;
+    font-size: 9.8px; line-height: 1.55; color: #222; white-space: pre-wrap;
+  }
+
+  .mdoc .m-foot { margin-top: auto; padding-top: 12mm; display: flex; align-items: flex-end; gap: 8mm; }
+  .mdoc .m-sup .lb { font-size: 9px; color: #6e6e6e; margin-bottom: 2px; }
+  .mdoc .m-sup .nm { font-size: 15px; font-weight: 800; letter-spacing: .16em; line-height: 1.2; }
+  .mdoc .m-sup .ln { font-size: 8.5px; color: #4d4d4d; line-height: 1.62; letter-spacing: .005em; }
+  .mdoc .m-sup .ln .gap { display: inline-block; width: 9px; }
+  .mdoc .m-sign { margin-left: auto; flex: none; display: flex; align-items: center; gap: 4.5mm; }
+  .mdoc .m-sign .cs { font-size: 8px; color: #8c8c8c; letter-spacing: .02em; text-align: right; line-height: 1.55; }
+  .mdoc .m-sign .cs b { display: block; font-size: 8.6px; font-weight: 700; color: #4d4d4d; letter-spacing: .04em; }
+  .mdoc .m-sign .seal { width: 19mm; height: 19mm; flex: none; }
+
   @media print {
     @page { size: A4; margin: 11mm 10mm; }
     html, body { background: #fff !important; }
@@ -519,6 +588,13 @@
     .doc { box-shadow: none; padding: 0; max-width: none; font-size: 10.5px; }
     .doc .d-thumbs img { height: 22mm; }
     .doc table, .doc tr { page-break-inside: avoid; }
+    .doc.mdoc {
+      width: 190mm; height: 274mm; min-height: 0; max-width: none;
+      padding: 5mm 8mm 4mm; font-size: 9.7px; box-shadow: none;
+      page-break-after: avoid; break-inside: avoid;
+    }
+    .doc.mdoc .m-title { font-size: 31px; }
+    .doc.mdoc .m-memo .box { min-height: 20mm; }
   }
 
   @media (min-width: 640px) {
@@ -620,6 +696,31 @@
     </div>
 
     <div class="grp">
+      <h3>공급자 정보 (견적서 · 거래명세서)</h3>
+      <p class="note" style="margin:0 0 10px">여기 값이 견적서·거래명세서 하단에 그대로 인쇄됩니다. 고친 뒤 <b>저장</b>을 누르면 이 브라우저에 기억됩니다.</p>
+      <label class="fld"><span>상호</span><input id="bizName" placeholder="세문당" /></label>
+      <div class="row2">
+        <label class="fld" style="margin:0"><span>사업자등록번호</span><input id="bizRegNo" inputmode="numeric" placeholder="000-00-00000" /></label>
+        <label class="fld" style="margin:0"><span>대표자</span><input id="bizCeo" placeholder="이선록" /></label>
+      </div>
+      <div class="row2">
+        <label class="fld" style="margin:0"><span>업태</span><input id="bizType" placeholder="제조업외" /></label>
+        <label class="fld" style="margin:0"><span>종목</span><input id="bizItem" placeholder="인쇄외" /></label>
+      </div>
+      <label class="fld"><span>주소</span><input id="bizAddr" placeholder="울산 남구 월평로113" /></label>
+      <div class="row2">
+        <label class="fld" style="margin:0"><span>전화</span><input id="bizTel" type="tel" inputmode="tel" placeholder="010-0000-0000" /></label>
+        <label class="fld" style="margin:0"><span>이메일</span><input id="bizMail" type="email" inputmode="email" placeholder="name@example.com" /></label>
+      </div>
+      <label class="fld"><span>입금처</span><input id="bizBank" placeholder="농협 000-0000-0000-00 이선록" /></label>
+      <div class="row" style="margin-top:9px">
+        <button type="button" class="btn green" id="bizSave">저장</button>
+        <button type="button" class="btn line" id="bizReset">기본값으로</button>
+      </div>
+      <p class="statusline" id="bizMsg" hidden></p>
+    </div>
+
+    <div class="grp">
       <h3>안내</h3>
       <p class="note" style="margin:0">
         · 이 페이지는 검색에 잡히지 않게 <span class="code">noindex, nofollow</span>로 되어 있습니다.<br />
@@ -710,6 +811,7 @@
   <div class="ps-bar">
     <div class="ps-tabs">
       <button type="button" data-ptab="work" class="on">현장 작업표</button>
+      <button type="button" data-ptab="est">견적서</button>
       <button type="button" data-ptab="inv">거래명세서</button>
     </div>
     <div class="ps-acts">
@@ -719,6 +821,7 @@
   </div>
   <div class="ps-scroll">
     <div class="ps-pane" id="psWork"></div>
+    <div class="ps-pane" id="psEst" hidden></div>
     <div class="ps-pane" id="psInv" hidden></div>
   </div>
 </div>
@@ -787,10 +890,29 @@
   var PAYMENTS = ["미결제", "입금대기", "결제완료"];
   var VER_LABEL = { v1: "1차 시안", v2: "수정 시안", v3: "수정 시안 2", final: "최종 시안" };
 
-  /* 회사·계좌 정보 (카톡 멘트 · 거래명세서에 쓰임) */
-  var ACCOUNT_TEXT = "농협은행 351-1321-4350-73 (예금주: 이선록)";
-  var BIZ_TEL = "010-5196-1112";
-  var BIZ_MAIL = "smd3333@naver.com";
+  /* 회사 정보 (카톡 멘트 · 견적서 · 거래명세서에 쓰임) — 설정 시트에서 고치면 localStorage 에 저장 */
+  var KEY_BIZ = "smd_biz_info";
+  var BIZ_DEFAULT = {
+    name: "세문당",
+    regNo: "620-07-70032",
+    ceo: "이선록",
+    bizType: "제조업외",
+    bizItem: "인쇄외",
+    addr: "울산 남구 월평로113",
+    tel: "010-5196-1112",
+    mail: "smd3333@naver.com",
+    bank: "농협 351-1321-4350-73 이선록"
+  };
+  var BIZ = {};
+  (function () {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY_BIZ) || "null"); } catch (e) { saved = null; }
+    for (var k in BIZ_DEFAULT) {
+      if (!Object.prototype.hasOwnProperty.call(BIZ_DEFAULT, k)) continue;
+      var v = saved && typeof saved === "object" && saved[k] != null ? String(saved[k]).trim() : "";
+      BIZ[k] = v || BIZ_DEFAULT[k];
+    }
+  })();
 
   var TOKEN = "";
   var ORDERS = [];
@@ -804,7 +926,7 @@
   var loading = false;
   var doneOpen = false;          // 📦 완료함 펼침 상태 유지
   var printOrder = null;         // 🖨️ 미리보기 중인 주문
-  var printTab = "work";         // work | inv
+  var printTab = "work";         // work | est | inv
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -1407,7 +1529,7 @@
       '<div class="grp links">' +
       '<button type="button" class="primary" data-act="link">🔗 손님 링크 복사</button>' +
       '<button type="button" data-act="notify">📋 손님 안내 문구 복사</button>' +
-      '<button type="button" data-act="print">🖨️ 작업표/명세서</button>' +
+      '<button type="button" data-act="print">🖨️ 작업표·견적·명세서</button>' +
       '<a href="' + esc(shareUrl(o)) + '" target="_blank" rel="noopener">손님 화면 열기</a>' +
       '<span class="slug-line">' + esc(shareUrl(o)) + "</span>" +
       "</div>" +
@@ -1510,7 +1632,7 @@
       lines.push("[세문당] " + who + ", 주문 접수되었습니다. 감사합니다.", "");
       lines.push("· 품목: " + (o.title || "-"));
       lines.push(total ? "· 총액: " + won0(total) + " (VAT 포함)" : "· 금액: 담당자가 확인 후 안내드립니다.");
-      lines.push("", "입금 계좌: " + ACCOUNT_TEXT, "");
+      lines.push("", "입금처: " + BIZ.bank, "");
       lines.push("입금하신 뒤 이 톡에 알려 주시면 확인하고 바로 제작을 시작하겠습니다.");
       lines.push("진행 상황은 아래 링크에서 보실 수 있습니다.", url);
     } else {
@@ -1565,7 +1687,7 @@
     var stageLabel = STAGES_FROM_FILE[o.stage] || STAGES[o.stage] || "";
 
     return '<div class="doc">' +
-      '<div class="d-top"><span class="d-brand">세문당</span><span class="d-kind">현장 작업표</span></div>' +
+      '<div class="d-top"><span class="d-brand">' + esc(BIZ.name) + '</span><span class="d-kind">현장 작업표</span></div>' +
       '<div class="d-sub"><span>주문 ' + esc(o.slug) + '</span><span>출력일 ' + todayText() + " · " + esc(stageLabel) + " · " + esc(o.payment) + "</span></div>" +
       '<table><colgroup><col style="width:15%"><col style="width:35%"><col style="width:15%"><col style="width:35%"></colgroup>' +
       '<tr><th>업체명</th><td colspan="3"><b>' + dash(o.client) + "</b></td></tr>" +
@@ -1585,42 +1707,141 @@
       '<div class="memo">' + (o.memo ? esc(o.memo) : '<span class="d-dim">—</span>') + "</div>" +
       (o.note ? '<p style="margin:6px 0 0"><b>손님 요청·안내</b>: ' + esc(o.note) + "</p>" : "") +
       "<h4>시안 썸네일</h4>" + thumbs +
-      '<div class="d-foot"><span>세문당 · ' + BIZ_TEL + "</span><span>" + esc(o.slug) + "</span></div>" +
+      '<div class="d-foot"><span>' + esc(BIZ.name) + ' · ' + esc(BIZ.tel) + "</span><span>" + esc(o.slug) + "</span></div>" +
       "</div>";
   }
 
-  function invoiceHtml(o) {
+  /* ---- 모던 A4 견적서 · 거래명세서 공통 조각 ---- */
+  var BRAND_SVG = '<svg viewBox="0 0 26 22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<rect x="1" y="4.2" width="14.6" height="17" rx="1.3" fill="#111" opacity=".2"/>' +
+    '<rect x="5.2" y="2.1" width="14.6" height="17" rx="1.3" fill="#111" opacity=".45"/>' +
+    '<rect x="9.4" y="0" width="14.6" height="17" rx="1.3" fill="#111"/>' +
+    '<rect x="12.6" y="4.4" width="8.2" height="1.5" rx=".7" fill="#fff" opacity=".85"/>' +
+    '<rect x="12.6" y="7.6" width="5.6" height="1.5" rx=".7" fill="#fff" opacity=".85"/>' +
+    "</svg>";
+  var SEAL_SVG = '<svg class="seal" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<g transform="rotate(-5 50 50)">' +
+    '<circle cx="50" cy="50" r="45.5" fill="none" stroke="#bf2c2c" stroke-width="4.4"/>' +
+    '<circle cx="50" cy="50" r="38" fill="none" stroke="#bf2c2c" stroke-width="1.3" opacity=".8"/>' +
+    '<g fill="#bf2c2c" font-family="\u0027Nanum Myeongjo\u0027,\u0027Batang\u0027,\u0027Apple SD Gothic Neo\u0027,serif" font-weight="700" text-anchor="middle">' +
+    '<text x="35.5" y="43" font-size="24">세</text>' +
+    '<text x="64.5" y="43" font-size="24">문</text>' +
+    '<text x="35.5" y="74" font-size="24">당</text>' +
+    '<text x="64.5" y="74" font-size="24">인</text>' +
+    "</g></g></svg>";
+
+  function pad2n(n) { n = Number(n) || 0; return (n < 10 ? "0" : "") + n; }
+  function docToday() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + "-" + pad2n(d.getUTCMonth() + 1) + "-" + pad2n(d.getUTCDate());
+  }
+  function docDueDate(o) {
+    var p = parseDue(String(o && o.due != null ? o.due : ""));
+    return p.date || docToday();
+  }
+  function docNo(o) {
+    var idx = ORDERS.indexOf(o);
+    return docToday().replace(/-/g, "") + "-" + pad2n((idx >= 0 ? idx : 0) + 1);
+  }
+  function num0(n) { return (Number(n) || 0).toLocaleString("ko-KR"); }
+
+  function mdocRows(o) {
+    var items = (o.items || []).filter(function (it) {
+      return it && (String(it.name || "").trim() || String(it.spec || "").trim() || Number(it.qty) || Number(it.price));
+    });
+    if (!items.length) {
+      return '<tr class="empty"><td colspan="5">품목이 없습니다.</td></tr>';
+    }
+    return items.map(function (it) {
+      var q = Number(it.qty) || 0, pr = Number(it.price) || 0, amt = Math.round(q * pr);
+      var nm = String(it.name || "").trim() || "—";
+      var sp = String(it.spec || "").trim();
+      return "<tr><td>" + esc(nm) + (sp ? '<span class="sub">' + esc(sp) + "</span>" : "") + "</td>" +
+        "<td>" + esc(String(it.unit || "").trim() || "식") + "</td>" +
+        '<td class="n">' + (q ? q.toLocaleString("ko-KR") : "1") + "</td>" +
+        '<td class="n">' + (pr ? pr.toLocaleString("ko-KR") : "—") + "</td>" +
+        '<td class="n">' + (pr ? amt.toLocaleString("ko-KR") : "—") + "</td></tr>";
+    }).join("");
+  }
+
+  function mdocTotals(o) {
     var t = calcTotals(o.items);
     var supply = t.total ? t.supply : (Number(o.supply) || 0);
     var vat = t.total ? t.vat : (Number(o.vat) || 0);
     var total = t.total ? t.total : (Number(o.total) || 0);
-    var items = o.items || [];
-    var rows = items.map(function (it, i) {
-      var q = Number(it.qty) || 0, pr = Number(it.price) || 0, amt = q * pr;
-      return '<tr><td class="c">' + (i + 1) + "</td><td>" + dash(it.name) + "</td><td>" + dash(it.spec) +
-        '</td><td class="num">' + (q ? q.toLocaleString("ko-KR") + (it.unit || "") : "") +
-        '</td><td class="num">' + (pr ? pr.toLocaleString("ko-KR") : "") +
-        '</td><td class="num">' + (amt ? amt.toLocaleString("ko-KR") : "") + "</td></tr>";
-    }).join("");
-    if (!rows) rows = '<tr><td colspan="6" class="c d-dim">품목이 없습니다.</td></tr>';
+    return '<div class="m-total"><div class="tb">' +
+      '<div class="tr"><span class="k2">공급가액</span><span class="v2">' + num0(supply) + "</span></div>" +
+      '<div class="tr"><span class="k2">VAT. (10%)</span><span class="v2">' + num0(vat) + "</span></div>" +
+      '<div class="tr grand"><span class="k2">합계</span><span class="v2">' + num0(total) + "</span></div>" +
+      "</div></div>";
+  }
 
-    return '<div class="doc">' +
-      '<div class="d-top"><span class="d-brand">세문당</span><span class="d-kind">거래명세서</span></div>' +
-      '<div class="d-sub"><span>작성일 ' + todayText() + '</span><span>주문 ' + esc(o.slug) + "</span></div>" +
-      '<table class="d-parties"><colgroup><col style="width:13%"><col style="width:37%"><col style="width:13%"><col style="width:37%"></colgroup>' +
-      '<tr><th class="lbl">공급자</th><td><b>세문당</b><br />' + BIZ_TEL + " · " + BIZ_MAIL + "<br />입금계좌 " + ACCOUNT_TEXT + "</td>" +
-      '<th class="lbl">공급받는자</th><td><b>' + dash(o.client) + "</b>" + (o.phone ? "<br />" + esc(o.phone) : "") + "<br />" + dash(o.title) + "</td></tr>" +
-      "</table>" +
-      "<h4>품목</h4>" +
-      '<table class="items"><colgroup><col style="width:6%"><col style="width:30%"><col style="width:24%"><col style="width:14%"><col style="width:13%"><col style="width:13%"></colgroup>' +
-      '<thead><tr><th class="c">No</th><th>품목</th><th>규격</th><th class="num">수량</th><th class="num">단가 (원)</th><th class="num">금액 (원)</th></tr></thead>' +
-      "<tbody>" + rows + "</tbody></table>" +
-      '<div class="totbox"><table><colgroup><col style="width:58%"><col style="width:42%"></colgroup><tbody>' +
-      '<tr><th>공급가액</th><td class="num">' + won0(supply) + "</td></tr>" +
-      '<tr><th>부가세 (VAT 10%)</th><td class="num">' + won0(vat) + "</td></tr>" +
-      '<tr class="grand"><th>합계금액</th><td class="num"><b>' + won0(total) + "</b></td></tr>" +
-      "</tbody></table></div>" +
-      '<div class="d-foot"><span>입금 계좌: ' + ACCOUNT_TEXT + "</span><span>합계금액은 VAT 포함입니다.</span></div>" +
+  function mdocMemo(o) {
+    var txt = String(o.note || "").trim();
+    return '<div class="m-memo"><div class="lb">특이사항</div><div class="box">' +
+      (txt ? esc(txt) : "") + "</div></div>";
+  }
+
+  function mdocFoot() {
+    var b = BIZ;
+    return '<div class="m-foot">' +
+      '<div class="m-sup">' +
+      '<div class="lb">공급자 :</div>' +
+      '<div class="nm">' + esc(b.name) + "</div>" +
+      '<div class="ln">등록번호. ' + esc(b.regNo) + '<span class="gap"></span>대표자. ' + esc(b.ceo) +
+      '<span class="gap"></span>업태. ' + esc(b.bizType) + '<span class="gap"></span>종목. ' + esc(b.bizItem) + "</div>" +
+      '<div class="ln">A. ' + esc(b.addr) + "</div>" +
+      '<div class="ln">T. ' + esc(b.tel) + '<span class="gap"></span>E. ' + esc(b.mail) + "</div>" +
+      '<div class="ln">입금처. ' + esc(b.bank) + "</div>" +
+      "</div>" +
+      '<div class="m-sign">' +
+      '<div class="cs">Confirmed and Signed by<b>대표 ' + esc(b.ceo) + "</b></div>" +
+      SEAL_SVG +
+      "</div></div>";
+  }
+
+  function mdocHead(kind, o) {
+    return '<div class="m-top"><div>' +
+      '<h1 class="m-title">' + (kind === "est" ? "ESTIMATE" : "INVOICE") + "</h1>" +
+      '<div class="m-no">No. ' + esc(docNo(o)) + "</div>" +
+      "</div>" +
+      '<div class="m-brand">' + BRAND_SVG + '<span class="wm">' + esc(BIZ.name) + "</span></div>" +
+      "</div>";
+  }
+
+  function mdocItemsTable(o) {
+    return '<div class="m-unit">(단위: 원)</div>' +
+      '<table class="m-items">' +
+      '<colgroup><col style="width:42%"><col style="width:11%"><col style="width:12%"><col style="width:17%"><col style="width:18%"></colgroup>' +
+      '<thead><tr><th>항목</th><th>단위</th><th class="n">수량</th><th class="n">단가</th><th class="n">금액</th></tr></thead>' +
+      "<tbody>" + mdocRows(o) + "</tbody></table>";
+  }
+
+  function mrow(k, v) {
+    return '<div class="m-row"><span class="k">' + esc(k) + '</span><span class="v">' + esc(v) + "</span></div>";
+  }
+
+  function estimateHtml(o) {
+    var meta = '<div class="m-meta">' +
+      '<div class="mgrp">' + mrow("수신자", o.client || "고객") + mrow("견적명", o.title || "") + "</div>" +
+      '<div class="mgrp">' + mrow("견적일", docToday()) + mrow("유효기간", "견적일로부터 1개월") + "</div>" +
+      "</div>";
+    return '<div class="doc mdoc">' +
+      mdocHead("est", o) + meta +
+      '<p class="m-lead">아래와 같이 견적합니다.</p>' +
+      mdocItemsTable(o) + mdocTotals(o) + mdocMemo(o) + mdocFoot() +
+      "</div>";
+  }
+
+  function invoiceHtml(o) {
+    var meta = '<div class="m-meta">' +
+      '<div class="mgrp">' + mrow("공급받는자", o.client || "고객") + mrow("거래명", o.title || "") + "</div>" +
+      '<div class="mgrp">' + mrow("거래일", docDueDate(o)) + "</div>" +
+      "</div>";
+    return '<div class="doc mdoc">' +
+      mdocHead("inv", o) + meta +
+      '<p class="m-lead">아래와 같이 계산합니다.</p>' +
+      mdocItemsTable(o) + mdocTotals(o) + mdocMemo(o) + mdocFoot() +
       "</div>";
   }
 
@@ -1628,8 +1849,10 @@
     var o = printOrder;
     if (!o) return;
     $("psWork").innerHTML = workSheetHtml(o);
+    $("psEst").innerHTML = estimateHtml(o);
     $("psInv").innerHTML = invoiceHtml(o);
     $("psWork").hidden = printTab !== "work";
+    $("psEst").hidden = printTab !== "est";
     $("psInv").hidden = printTab !== "inv";
     Array.prototype.forEach.call(document.querySelectorAll("#printWrap [data-ptab]"), function (b) {
       b.classList.toggle("on", b.getAttribute("data-ptab") === printTab);
@@ -1929,7 +2152,7 @@
   /* ------------------------------------------------------------------ 시트 */
   function openSheet(id) {
     $(id).hidden = false;
-    if (id === "settingsSheet") { $("tokenInput").value = TOKEN; renderLockInfo(); updateConn(); }
+    if (id === "settingsSheet") { $("tokenInput").value = TOKEN; renderLockInfo(); updateConn(); fillBizForm(); }
     if (id === "newSheet") { previewSlug(); }
   }
   function closeSheet(id) { $(id).hidden = true; }
@@ -1941,6 +2164,43 @@
   });
   $("settingsBtn").addEventListener("click", function () { openSheet("settingsSheet"); });
   $("addBtn").addEventListener("click", function () { openSheet("newSheet"); });
+
+  /* ------------------------------------------------------------------ 공급자 정보 (설정) */
+  var BIZ_FIELDS = [
+    ["bizName", "name"], ["bizRegNo", "regNo"], ["bizCeo", "ceo"], ["bizType", "bizType"],
+    ["bizItem", "bizItem"], ["bizAddr", "addr"], ["bizTel", "tel"], ["bizMail", "mail"], ["bizBank", "bank"]
+  ];
+  function fillBizForm() {
+    BIZ_FIELDS.forEach(function (f) { var el = $(f[0]); if (el) el.value = BIZ[f[1]] || ""; });
+    var m = $("bizMsg"); if (m) { m.hidden = true; m.textContent = ""; }
+  }
+  function storeBiz(next) {
+    for (var k in BIZ_DEFAULT) {
+      if (!Object.prototype.hasOwnProperty.call(BIZ_DEFAULT, k)) continue;
+      var v = next && next[k] != null ? String(next[k]).trim() : "";
+      BIZ[k] = v || BIZ_DEFAULT[k];
+    }
+    try { localStorage.setItem(KEY_BIZ, JSON.stringify(BIZ)); } catch (e) {}
+    if (!$("printWrap").hidden) drawPrint();
+    if (!$("list").hidden) render();
+  }
+  $("bizSave").addEventListener("click", function () {
+    var next = {};
+    BIZ_FIELDS.forEach(function (f) { next[f[1]] = $(f[0]).value; });
+    storeBiz(next);
+    fillBizForm();
+    var m = $("bizMsg");
+    m.hidden = false; m.className = "statusline ok";
+    m.textContent = "저장했습니다. 이제 견적서·거래명세서에 이 값이 찍힙니다.";
+    toast("공급자 정보 저장됨");
+  });
+  $("bizReset").addEventListener("click", function () {
+    storeBiz(BIZ_DEFAULT);
+    fillBizForm();
+    var m = $("bizMsg");
+    m.hidden = false; m.className = "statusline info";
+    m.textContent = "기본값으로 되돌렸습니다.";
+  });
 
   /* ------------------------------------------------------------------ 납품 예정 달력 선택기 */
   var CAL = { mode: "", slug: "", y: 0, m: 0, date: "", time: "" };

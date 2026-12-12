@@ -137,6 +137,18 @@
   .kv dt { color: var(--muted); font-size: 13.5px; }
   .kv dd { margin: 0; font-size: 14px; color: var(--ink); }
   .kv dd strong { font-weight: 700; }
+  /* 송장번호 · 실시간 배송조회 */
+  .kv dd .tk-no { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+  .tk-acts { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: 7px; vertical-align: middle; }
+  .tk-go, .tk-copy {
+    display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 12.5px; font-weight: 700;
+    line-height: 1.2; padding: 6px 11px; border-radius: 999px; white-space: nowrap; cursor: pointer;
+    border: 1px solid transparent; text-decoration: none;
+  }
+  .tk-go { color: #fff; background: var(--accent); border-color: var(--accent); }
+  .tk-copy { color: var(--accent); background: var(--accent-soft); border-color: #cfe6e1; }
+  .tk-go:active, .tk-copy:active { transform: translateY(1px); }
+  .tk-pending { color: var(--muted); font-size: 13px; }
   .note { font-size: 12.5px; color: var(--ink-2); margin: 12px 0 0; }
 
   /* 공정 체크 */
@@ -363,6 +375,7 @@
     .kv { grid-template-columns: 78px 1fr; }
     .steps .lb { font-size: 10.5px; }
     .steps .sub { font-size: 9.5px; }
+    .tk-acts { display: flex; margin-left: 0; margin-top: 6px; }
   }
   @media print {
     body { background: #fff; padding: 0; }
@@ -411,6 +424,7 @@
         <dt>접수일</dt><dd>2026년 12월 12일</dd>
         <dt>납품 예정</dt><dd><strong>2026년 12월 14일 (월) 09:00</strong></dd>
         <dt>수령 방법</dt><dd>직접배송</dd>
+        <dt data-sm="tracking">송장번호</dt><dd data-sm="tracking"><span class="tk-pending">출고 시 안내</span></dd>
         <dt>결제 상태</dt><dd><span class="pay-text none">결제 확인 중</span></dd>
       </dl>
       <p class="note">월요일 오전 옥외광고협회 방문 전달</p>
@@ -490,7 +504,7 @@
   <footer>
     <a href="tel:01051961112">문의 전화 010-5196-1112</a>
     <span>·</span>
-    <span>안내 기준 2026-12-12 22:12</span>
+    <span>안내 기준 2026-12-12 22:48</span>
     <span class="stamp">SEOMOONDANG</span>
   </footer>
 </div>
@@ -840,6 +854,6 @@
 </script>
 <!-- 관리자 페이지(data/orders.json)에서 바꾼 내용을 이 페이지에 바로 반영 -->
 <script>window.SMD_SLUG = "outdoor";</script>
-<script src="../assets/status-live.js?v=20261212e" defer></script>
+<script src="../assets/status-live.js?v=20261212f" defer></script>
 </body>
 </html>

@@ -58,6 +58,79 @@
     return "결제 여부는 세문당에서 확인하고 있습니다. 궁금하시면 아래 번호로 문의해 주세요.";
   }
 
+  /* ---------------- 송장 · 실시간 배송조회 ---------------- */
+  // 입력값에 적힌 택배사 이름을 알아내 조회 검색어에 붙인다. (예: "CJ 1234-5678-9012" → CJ대한통운)
+  var CARRIERS = [
+    { re: /(cj|씨제이|대한통운)/i, name: "CJ대한통운" },
+    { re: /(로젠)/, name: "로젠택배" },
+    { re: /(한진)/, name: "한진택배" },
+    { re: /(롯데|현대택배)/, name: "롯데택배" },
+    { re: /(우체국|epost|등기)/i, name: "우체국택배" },
+    { re: /(경동)/, name: "경동택배" },
+    { re: /(대신)/, name: "대신택배" },
+    { re: /(합동)/, name: "합동택배" },
+    { re: /(천일)/, name: "천일택배" },
+    { re: /(kgb)/i, name: "KGB택배" },
+    { re: /(용마)/, name: "용마로지스" },
+    { re: /(쿠팡)/, name: "쿠팡" },
+    { re: /(gs25|cu편의점|편의점)/i, name: "CU편의점택배" },
+    { re: /(ems)/i, name: "EMS" },
+    { re: /(dhl)/i, name: "DHL" },
+    { re: /(fedex)/i, name: "FedEx" },
+    { re: /(ups)/i, name: "UPS" }
+  ];
+  function carrierName(raw) {
+    var s = String(raw == null ? "" : raw);
+    for (var i = 0; i < CARRIERS.length; i++) {
+      if (CARRIERS[i].re.test(s)) return CARRIERS[i].name;
+    }
+    return "";
+  }
+  // 송장번호에서 숫자만 뽑아 택배사와 조합한 실시간 조회 링크를 만든다.
+  // 숫자가 4자리 미만이면 송장번호로 보지 않고 버튼을 만들지 않는다.
+  function trackInfo(tracking) {
+    var raw = String(tracking == null ? "" : tracking).trim();
+    var digits = (raw.match(/\d/g) || []).join("");
+    if (!raw || digits.length < 4) return null;
+    var carrier = carrierName(raw);
+    var query = carrier ? carrier + " " + digits : digits + " 배송조회";
+    return {
+      raw: raw,
+      digits: digits,
+      carrier: carrier,
+      query: query,
+      url: "https://search.naver.com/search.naver?query=" + encodeURIComponent(query)
+    };
+  }
+  function trackCss() {
+    if (document.getElementById("smdTrkCss")) return;
+    var st = document.createElement("style");
+    st.id = "smdTrkCss";
+    st.textContent = [
+      ".kv dd .tk-no{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}",
+      ".tk-acts{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:7px;vertical-align:middle}",
+      ".tk-go,.tk-copy{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12.5px;font-weight:700;line-height:1.2;padding:6px 11px;border-radius:999px;white-space:nowrap;cursor:pointer;border:1px solid transparent;text-decoration:none}",
+      ".tk-go{color:#fff;background:var(--accent,#0f766e);border-color:var(--accent,#0f766e)}",
+      ".tk-copy{color:var(--accent,#0f766e);background:var(--accent-soft,#e6f2ef);border-color:#cfe6e1}",
+      ".tk-go:active,.tk-copy:active{transform:translateY(1px)}",
+      ".tk-pending{color:var(--muted,#8a8578);font-size:13px}",
+      "@media (max-width:420px){.tk-acts{display:flex;margin-left:0;margin-top:6px}}",
+      "@media print{.tk-acts{display:none !important}}"
+    ].join("\n");
+    document.head.appendChild(st);
+  }
+  function trackCellHtml(o, stage) {
+    var tk = trackInfo(o.tracking);
+    if (!tk) {
+      return '<span class="tk-pending">' + (stage >= 4 ? "등록 예정" : "출고 시 안내") + "</span>";
+    }
+    return '<span class="tk-no">' + esc(tk.raw) + "</span>" +
+      '<span class="tk-acts">' +
+      '<a class="tk-go" href="' + esc(tk.url) + '" target="_blank" rel="noopener">🚚 배송조회</a>' +
+      '<button type="button" class="tk-copy" data-act="trk-copy" data-no="' + esc(tk.digits) + '">📋 복사</button>' +
+      "</span>";
+  }
+
   /* ---------------- 시안 사진 ---------------- */
   function verOrder(k) {
     if (k === "final") return [2, 0];
@@ -611,27 +684,24 @@
       setRow("결제 상태", '<span class="pay-text ' + st + '">' + PAY_TEXT[st] + "</span>" +
         (money(o.amount) ? " · " + money(o.amount) : ""));
 
-      /* 송장 번호 */
+      /* 송장번호 + 🚚 배송조회 · 📋 복사 (송장이 없으면 버튼 없이 안내 문구) */
+      trackCss();
+      var tkHtml = trackCellHtml(o, stage);
       var oldTk = kv.querySelector('dt[data-sm="tracking"]');
-      if (o.tracking) {
-        if (!oldTk) {
-          var ref = null, dts2 = kv.querySelectorAll("dt");
-          for (var m = 0; m < dts2.length; m++) if (dts2[m].textContent.trim() === "결제 상태") ref = dts2[m];
-          var dt = document.createElement("dt");
-          dt.setAttribute("data-sm", "tracking");
-          dt.textContent = "송장";
-          var dd = document.createElement("dd");
-          dd.setAttribute("data-sm", "tracking");
-          dd.textContent = o.tracking;
-          if (ref) { kv.insertBefore(dt, ref); ref.parentNode.insertBefore(dd, ref); }
-          else { kv.appendChild(dt); kv.appendChild(dd); }
-        } else {
-          oldTk.nextElementSibling.textContent = o.tracking;
-        }
-      } else if (oldTk) {
-        var n = oldTk.nextElementSibling;
-        oldTk.parentNode.removeChild(oldTk);
-        if (n) n.parentNode.removeChild(n);
+      if (!oldTk) {
+        var ref = null, dts2 = kv.querySelectorAll("dt");
+        for (var m = 0; m < dts2.length; m++) if (dts2[m].textContent.trim() === "결제 상태") ref = dts2[m];
+        var dt = document.createElement("dt");
+        dt.setAttribute("data-sm", "tracking");
+        dt.textContent = "송장번호";
+        var dd = document.createElement("dd");
+        dd.setAttribute("data-sm", "tracking");
+        dd.innerHTML = tkHtml;
+        if (ref) { kv.insertBefore(dt, ref); ref.parentNode.insertBefore(dd, ref); }
+        else { kv.appendChild(dt); kv.appendChild(dd); }
+      } else {
+        var ddOld = oldTk.nextElementSibling;
+        if (ddOld) ddOld.innerHTML = tkHtml;
       }
     }
 
@@ -673,6 +743,18 @@
     copyText(LS_ACCOUNT, function () {
       b.textContent = "복사 완료";
       setTimeout(function () { b.textContent = "계좌번호 복사"; }, 1800);
+    });
+  }, true);
+
+  /* 송장번호 숫자 복사 */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest('[data-act="trk-copy"]') : null;
+    if (!b) return;
+    var no = b.getAttribute("data-no") || "";
+    if (!no) return;
+    copyText(no, function () {
+      b.textContent = "복사 완료";
+      setTimeout(function () { b.textContent = "📋 복사"; }, 1800);
     });
   }, true);
 

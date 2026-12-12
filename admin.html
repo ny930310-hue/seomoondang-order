@@ -50,14 +50,17 @@
     padding: 10px 0 9px;
   }
   .top .wrap { display: flex; align-items: center; gap: 10px; }
-  .mark { font-size: 12px; letter-spacing: .34em; color: var(--accent); font-weight: 800; text-indent: .34em; }
-  .top .sub { font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: .04em; }
+  .mark {
+    font-size: 12px; letter-spacing: .34em; color: var(--accent); font-weight: 800;
+    text-indent: .34em; white-space: nowrap; flex: none;
+  }
+  .top .sub { font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: .04em; white-space: nowrap; flex: none; }
   .top .sp { flex: 1; }
   .conn {
     display: inline-flex; align-items: center; gap: 6px;
     font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
     background: #f4f2ec; color: var(--muted); border: 1px solid var(--line);
-    white-space: nowrap;
+    white-space: nowrap; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
   }
   .conn.on { background: var(--ok-soft); color: var(--ok); border-color: #c8e6d3; }
   .conn.no { background: var(--warn-soft); color: var(--warn); border-color: #f2ddba; }
@@ -724,7 +727,7 @@
   }
   function updateConn() {
     if (TOKEN) setConnChip("GitHub 연결됨", "on");
-    else setConnChip("토큰 없음 · 읽기 전용", "no");
+    else setConnChip("토큰 없음", "no");
     $("connInfo").innerHTML = TOKEN
       ? "저장소 <b>" + esc(REPO) + "</b><br />브랜치 <b>main + gh-pages</b><br />토큰 <b>••••" + esc(TOKEN.slice(-4)) + "</b>"
       : "아직 연결되지 않았습니다. 읽기(목록·링크 복사)는 지금도 됩니다.";
@@ -740,7 +743,7 @@
     var d = dirtyList();
     if (saving) { setDirtyState("저장하는 중…", "dirty"); return; }
     if (!d.length) {
-      setDirtyState(TOKEN ? "변경 없음 · 저장할 내용이 없습니다" : "토큰 없음 · 목록만 볼 수 있어요", "");
+      setDirtyState(TOKEN ? "변경 없음 · 저장할 내용이 없습니다" : "토큰 없음 · 조회만 가능", "");
       $("saveBtn").disabled = !TOKEN;
       return;
     }

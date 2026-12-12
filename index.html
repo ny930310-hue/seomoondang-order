@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>세문당 제작 발주서 (A4)</title>
   <style>
     @page {
@@ -394,9 +395,9 @@
       <table class="info-table">
         <tr>
           <th>업체명 / 성함</th>
-          <td><input type="text" class="cell-input" id="custName" value="일성하이스코" placeholder="업체명 또는 성함" /></td>
+          <td><input type="text" class="cell-input" id="custName" placeholder="업체명 또는 성함" /></td>
           <th>연락처</th>
-          <td><input type="text" class="cell-input" id="custPhone" value="010-1234-5678" placeholder="010-0000-0000" /></td>
+          <td><input type="text" class="cell-input" id="custPhone" placeholder="010-0000-0000" /></td>
         </tr>
         <tr>
           <th>수령 방법</th>
@@ -411,7 +412,7 @@
         </tr>
         <tr>
           <th>배송 주소</th>
-          <td colspan="3"><input type="text" class="cell-input" id="custAddr" value="예시) 서울시 중구 을지로 00길 00, 3층" placeholder="택배·배송 시 받으실 주소" /></td>
+          <td colspan="3"><input type="text" class="cell-input" id="custAddr" placeholder="택배·배송 시 받으실 주소" /></td>
         </tr>
       </table>
     </section>
@@ -619,6 +620,7 @@
       });
 
       recalc();
+      document.getElementById("clearBtn").click();
     })();
   </script>
 </body>

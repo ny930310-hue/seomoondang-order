@@ -492,7 +492,7 @@
   <footer>
     <a href="tel:01051961112">문의 전화 010-5196-1112</a>
     <span>·</span>
-    <span>안내 기준 2026-12-12 22:15</span>
+    <span>안내 기준 2026-12-12 22:12</span>
     <span class="stamp">SEOMOONDANG</span>
   </footer>
 </div>
@@ -716,7 +716,7 @@
   function lockComments() {
     var box = $("commentBox");
     if (!box) return;
-    if (ta) { ta.disabled = true; ta.setAttribute("aria-disabled", "true"); }
+    if (ta) { ta.disabled = true; ta.setAttribute("aria-disabled", "true"); ta.placeholder = CMT_LOCK_TEXT; }
     [sendBtn, copyBtn].forEach(function (b) {
       if (!b) return;
       b.disabled = true;

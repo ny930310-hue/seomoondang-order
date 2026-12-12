@@ -364,6 +364,7 @@
     .kv { grid-template-columns: 78px 1fr; }
     .steps .lb { font-size: 10.5px; }
     .steps .sub { font-size: 9.5px; }
+    .tk-acts { display: flex; margin-left: 0; margin-top: 6px; }
   }
   @media print {
     body { background: #fff; padding: 0; }
@@ -384,6 +385,14 @@
   .inv-sum .tot b { font-size: 16px; }
   .inv-undecided { font-size: 13px; font-weight: 700; color: var(--warn); background: var(--warn-soft); border: 1px solid #f2ddba; border-radius: 10px; padding: 9px 11px; margin-top: 10px; }
   .inv-paym { margin-top: 11px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); }
+  /* 송장번호 · 실시간 배송조회 */
+  .kv dd .tk-no { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+  .tk-acts { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: 7px; vertical-align: middle; }
+  .tk-go, .tk-copy { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.2; padding: 6px 11px; border-radius: 999px; white-space: nowrap; cursor: pointer; border: 1px solid transparent; text-decoration: none; }
+  .tk-go { color: #fff; background: var(--accent); border-color: var(--accent); }
+  .tk-copy { color: var(--accent); background: var(--accent-soft); border-color: #cfe6e1; }
+  .tk-go:active, .tk-copy:active { transform: translateY(1px); }
+  .tk-pending { color: var(--muted); font-size: 13px; }
   .cfm-inv { font-size: 12.5px; color: var(--ink-2); background: #fcfbf7; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; margin: 0 0 12px; line-height: 1.5; }
 </style>
 </head>
@@ -471,6 +480,59 @@
     if (st === "pending") return "입금 확인 중입니다. 확인이 끝나면 이 화면의 결제 상태가 '결제완료'로 바뀝니다.";
     if (st === "unpaid") return "입금 후 발주 내용을 카톡·문자로 보내 주시면 제작이 진행됩니다.";
     return "결제 여부는 세문당에서 확인하고 있습니다. 궁금하시면 아래 번호로 문의해 주세요.";
+  }
+
+  /* ---------- 송장번호 · 실시간 배송조회 ---------- */
+  var CARRIERS = [
+    { re: /(cj|씨제이|대한통운)/i, name: "CJ대한통운" },
+    { re: /(로젠)/, name: "로젠택배" },
+    { re: /(한진)/, name: "한진택배" },
+    { re: /(롯데|현대택배)/, name: "롯데택배" },
+    { re: /(우체국|epost|등기)/i, name: "우체국택배" },
+    { re: /(경동)/, name: "경동택배" },
+    { re: /(대신)/, name: "대신택배" },
+    { re: /(합동)/, name: "합동택배" },
+    { re: /(천일)/, name: "천일택배" },
+    { re: /(kgb)/i, name: "KGB택배" },
+    { re: /(용마)/, name: "용마로지스" },
+    { re: /(쿠팡)/, name: "쿠팡" },
+    { re: /(gs25|cu편의점|편의점)/i, name: "CU편의점택배" },
+    { re: /(ems)/i, name: "EMS" },
+    { re: /(dhl)/i, name: "DHL" },
+    { re: /(fedex)/i, name: "FedEx" },
+    { re: /(ups)/i, name: "UPS" }
+  ];
+  function carrierName(raw) {
+    var s = String(raw == null ? "" : raw);
+    for (var i = 0; i < CARRIERS.length; i++) {
+      if (CARRIERS[i].re.test(s)) return CARRIERS[i].name;
+    }
+    return "";
+  }
+  function trackInfo(tracking) {
+    var raw = String(tracking == null ? "" : tracking).trim();
+    var digits = (raw.match(/\d/g) || []).join("");
+    if (!raw || digits.length < 4) return null;
+    var carrier = carrierName(raw);
+    var query = carrier ? carrier + " " + digits : digits + " 배송조회";
+    return {
+      raw: raw,
+      digits: digits,
+      carrier: carrier,
+      query: query,
+      url: "https://search.naver.com/search.naver?query=" + encodeURIComponent(query)
+    };
+  }
+  function trackCellHtml(o, stage) {
+    var tk = trackInfo(o.tracking);
+    if (!tk) {
+      return '<span class="tk-pending">' + (stage >= 4 ? "등록 예정" : "출고 시 안내") + "</span>";
+    }
+    return '<span class="tk-no">' + esc(tk.raw) + "</span>" +
+      '<span class="tk-acts">' +
+      '<a class="tk-go" href="' + esc(tk.url) + '" target="_blank" rel="noopener">🚚 배송조회</a>' +
+      '<button type="button" class="tk-copy" data-act="trk-copy" data-no="' + esc(tk.digits) + '">📋 복사</button>' +
+      "</span>";
   }
   function $(id) { return document.getElementById(id); }
   function stamp() {
@@ -605,9 +667,9 @@
     kv.push("<dt>접수일</dt><dd>" + esc(fmtDate(o.created)) + "</dd>");
     kv.push("<dt>납품 예정</dt><dd><strong>" + esc(fmtDue(o.due)) + "</strong></dd>");
     kv.push("<dt>수령 방법</dt><dd>" + esc(o.shipMethod || "협의 중") + "</dd>");
+    kv.push("<dt>송장번호</dt><dd>" + trackCellHtml(o, stage) + "</dd>");
     kv.push("<dt>결제 상태</dt><dd><span class=\"pay-text " + st + '">' + PAY_TEXT[st] + "</span>" +
       (money(o.amount) ? " · " + money(o.amount) : "") + "</dd>");
-    if (o.tracking) kv.push("<dt>송장</dt><dd>" + esc(o.tracking) + "</dd>");
 
     var proc = "";
     var fins = (o.processes && o.processes.finishes) || [];
@@ -1073,6 +1135,16 @@
       copyText(ACCOUNT_TEXT, function () {
         b.textContent = "복사 완료";
         setTimeout(function () { b.textContent = "계좌번호 복사"; }, 1800);
+      });
+    });
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest('[data-act="trk-copy"]') : null;
+      if (!b) return;
+      var no = b.getAttribute("data-no") || "";
+      if (!no) return;
+      copyText(no, function () {
+        b.textContent = "복사 완료";
+        setTimeout(function () { b.textContent = "📋 복사"; }, 1800);
       });
     });
   }

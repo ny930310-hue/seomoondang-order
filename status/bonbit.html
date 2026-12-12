@@ -82,6 +82,17 @@
   }
   .state-note { font-size: 13px; color: var(--ink-2); }
 
+  /* 결제 상태 배지 */
+  .chip.pay.paid { background: #e8f5ec; color: #15803d; border-color: #c8e6d3; }
+  .chip.pay.pending { background: var(--warn-soft); color: var(--warn); border-color: #f2ddba; }
+  .chip.pay.unpaid { background: #fdecec; color: #b42318; border-color: #f6d2d0; }
+  .chip.pay.none { background: #f4f2ec; color: #6b665c; border-color: #e2ded3; }
+  .pay-text { font-weight: 700; }
+  .pay-text.paid { color: #15803d; }
+  .pay-text.pending { color: var(--warn); }
+  .pay-text.unpaid { color: #b42318; }
+  .pay-text.none { color: #6b665c; }
+
   /* 5단계 진행 바 */
   .steps-box { padding: 22px 20px 20px; border-bottom: 1px dashed var(--line); }
   .steps {
@@ -227,6 +238,7 @@
       <p class="who">본빛네이처예술교육원 담당자님</p>
       <div class="state-row">
         <span class="chip"><span class="pulse"></span>출고 준비</span>
+        <span class="chip pay paid"><span class="pulse"></span>결제완료</span>
         <span class="state-note">제작과 포장이 끝나 출고를 준비하고 있습니다.</span>
       </div>
     </header>
@@ -252,6 +264,7 @@
         <dt>접수일</dt><dd>2026년 12월 12일</dd>
         <dt>납품 예정</dt><dd><strong>2026년 12월 14일 (월) 09:00</strong></dd>
         <dt>수령 방법</dt><dd>택배</dd>
+        <dt>결제 상태</dt><dd><span class="pay-text paid">결제완료</span></dd>
       </dl>
       <p class="note">상장 + 상장케이스 완충 포장 후 택배 발송</p>
     </section>
@@ -276,7 +289,7 @@
     </section>
 
     <section class="pay">
-      <h2>입금 계좌 안내</h2>
+      <h2>결제 확인 완료</h2>
       <div class="acct">
         <div>
           <div class="bank">농협은행</div>
@@ -285,14 +298,14 @@
         </div>
         <button type="button" class="copy" id="copyBtn">계좌번호 복사</button>
       </div>
-      <p class="hint">입금 후 발주 내용을 카톡·문자로 보내 주시면 제작이 진행됩니다.</p>
+      <p class="hint">입금이 확인되었습니다. 따로 입금하실 금액은 없습니다.</p>
     </section>
   </article>
 
   <footer>
     <a href="tel:01051961112">문의 전화 010-5196-1112</a>
     <span>·</span>
-    <span>안내 기준 2026-12-12 13:45</span>
+    <span>안내 기준 2026-12-12 13:56</span>
     <span class="stamp">SEOMOONDANG</span>
   </footer>
 </div>

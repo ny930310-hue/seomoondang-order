@@ -369,6 +369,67 @@
       }
     }
 
+    /* 진행상태 조회 */
+    .lookup {
+      max-width: 210mm;
+      margin: 0 auto 14px;
+      background: #ffffff;
+      border: 1px solid #d6d3cb;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .lookup-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #18181b;
+      margin: 0 0 2px;
+    }
+
+    .lookup-sub {
+      font-size: 12px;
+      color: #71717a;
+      margin: 0 0 10px;
+    }
+
+    .lookup-form {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lookup-form input {
+      flex: 1 1 160px;
+      min-width: 0;
+      border: 1px solid #d4d4d8;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font: inherit;
+      font-size: 13.5px;
+      color: #18181b;
+      background: #ffffff;
+    }
+
+    .lookup-form input:focus {
+      outline: none;
+      border-color: #0f766e;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .lookup-msg {
+      display: none;
+      margin-top: 10px;
+      font-size: 12.5px;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-weight: 600;
+    }
+
+    .lookup-msg.show { display: block; }
+    .lookup-msg.err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .lookup-msg.info { background: #f0fdfa; border: 1px solid #99f6e4; color: #0f766e; }
+
     @media print {
       body {
         background: #ffffff;
@@ -402,6 +463,16 @@
       <button type="button" class="btn" id="printBtn">PDF 저장</button>
     </div>
   </div>
+
+  <section class="lookup no-print" aria-labelledby="lookupTitle">
+    <p class="lookup-title" id="lookupTitle">이미 발주하셨나요? 내 작업 진행상태 확인</p>
+    <p class="lookup-sub">업체명을 입력하시면 제작·출고 진행상태와 결제 여부를 바로 보실 수 있습니다.</p>
+    <form class="lookup-form" id="lookupForm" autocomplete="off">
+      <input type="text" id="lookupInput" name="q" placeholder="업체명을 입력하세요" aria-label="업체명" />
+      <button type="submit" class="btn accent" id="lookupBtn">조회</button>
+    </form>
+    <div class="lookup-msg" id="lookupMsg" role="status" aria-live="polite"></div>
+  </section>
 
   <div class="submit-note no-print" id="submitNote" role="status" aria-live="polite"></div>
 
@@ -750,6 +821,72 @@
 
       recalc();
       document.getElementById("clearBtn").click();
+    })();
+  </script>
+
+  <script>
+    /* 손님별 진행상태 조회 — 다른 손님 상호가 소스에 그대로 보이지 않도록 해시 표로 둡니다.
+       아래 표는 build-status-pages.py 가 다시 채우므로 손으로 고치지 않아도 됩니다. */
+    /* LOOKUP_TABLE_START */
+      window.SMD_LOOKUP = {"2246293685": "bonbit", "3321171092": "alpha", "3482080547": "ilsung", "452155353": "outdoor"};
+      /* LOOKUP_TABLE_END */
+    (function () {
+      var SALT = 0x9e3779b9;
+      var form = document.getElementById("lookupForm");
+      var input = document.getElementById("lookupInput");
+      var msg = document.getElementById("lookupMsg");
+
+      function norm(s) {
+        return String(s || "")
+          .toLowerCase()
+          .replace(/[^0-9a-z가-힣]/g, "")
+          .replace(/^(주식회사|유한회사|합자회사|사단법인|재단법인|농업회사법인)/, "")
+          .replace(/(담당자님|담당자|귀하|사장님|대표님|실장님|팀장님|과장님)$/, "");
+      }
+
+      function hash(str) {
+        var h = (2166136261 ^ SALT) >>> 0;
+        for (var i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return String(h);
+      }
+
+      function say(text, kind) {
+        msg.textContent = text;
+        msg.className = "lookup-msg show " + kind;
+      }
+
+      function findSlug(raw) {
+        var n = norm(raw);
+        if (!n) return null;
+        var max = Math.min(n.length, 40);
+        for (var len = max; len >= 2; len--) {
+          for (var i = 0; i + len <= n.length; i++) {
+            var slug = window.SMD_LOOKUP[hash(n.substr(i, len))];
+            if (slug) return slug;
+          }
+        }
+        return null;
+      }
+
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var raw = input.value.trim();
+        if (!raw) {
+          say("업체명을 입력해 주세요.", "err");
+          input.focus();
+          return;
+        }
+        var slug = findSlug(raw);
+        if (!slug) {
+          say("일치하는 주문이 없습니다. 업체명을 다시 확인하거나 세문당으로 문의해 주세요. (010-5196-1112)", "err");
+          return;
+        }
+        say("진행상태 페이지로 이동합니다…", "info");
+        window.location.href = "./status/" + slug + ".html";
+      });
     })();
   </script>
 </body>

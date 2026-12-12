@@ -364,7 +364,6 @@
     .kv { grid-template-columns: 78px 1fr; }
     .steps .lb { font-size: 10.5px; }
     .steps .sub { font-size: 9.5px; }
-    .tk-acts { display: flex; margin-left: 0; margin-top: 6px; }
   }
   @media print {
     body { background: #fff; padding: 0; }
@@ -393,6 +392,10 @@
   .tk-copy { color: var(--accent); background: var(--accent-soft); border-color: #cfe6e1; }
   .tk-go:active, .tk-copy:active { transform: translateY(1px); }
   .tk-pending { color: var(--muted); font-size: 13px; }
+  @media (max-width: 420px) {
+    .tk-acts { display: flex; margin-left: 0; margin-top: 6px; }
+  }
+  @media print { .tk-acts { display: none !important; } }
   .cfm-inv { font-size: 12.5px; color: var(--ink-2); background: #fcfbf7; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; margin: 0 0 12px; line-height: 1.5; }
 </style>
 </head>

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T22:03:17+09:00",
+  "updatedAt": "2026-12-12T22:07:35+09:00",
   "stages": [
     "접수",
     "제작 중",
@@ -9,6 +9,45 @@
     "출고 완료"
   ],
   "orders": [
+    {
+      "slug": "김민희",
+      "client": "김민희",
+      "honorific": "김민희 담당자님",
+      "title": "명함",
+      "spec": "반누보",
+      "qty": "",
+      "due": "2026-12-15T22:07",
+      "created": "2026-12-12",
+      "stage": 0,
+      "payment": "미결제",
+      "amount": 66000,
+      "items": [
+        {
+          "name": "명함",
+          "spec": "반누보",
+          "qty": 400,
+          "unit": "매",
+          "price": 150
+        }
+      ],
+      "supply": 60000,
+      "vat": 6000,
+      "total": 66000,
+      "memo": "",
+      "note": "",
+      "shipMethod": "택배",
+      "tracking": "",
+      "designs": [],
+      "page": null,
+      "lookupKeys": [
+        "김민희"
+      ],
+      "processes": {
+        "finishes": [],
+        "shipChecks": []
+      },
+      "updatedAt": "2026-12-12T22:07:35+09:00"
+    },
     {
       "slug": "bonbit",
       "client": "본빛네이처예술교육원",

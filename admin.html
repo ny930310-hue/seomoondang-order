@@ -236,6 +236,17 @@
     font-size: 12.5px; font-weight: 800; background: #fff; border: 1px solid #f0c8c4; color: var(--ink-2);
   }
   .delbar button.confirm { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .phoneline { display: flex; align-items: center; gap: 8px; }
+  .phoneline input {
+    flex: 1; min-width: 0; border-radius: 10px; border: 1px solid var(--line); background: #fff;
+    padding: 9px 11px; font-size: 14px; outline: none;
+  }
+  .phoneline input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15,118,110,.1); }
+  .callbtn {
+    flex: none; display: inline-flex; align-items: center; gap: 5px; height: 40px; padding: 0 13px;
+    border-radius: 10px; font-size: 13px; font-weight: 800; text-decoration: none;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid #cfe6e1;
+  }
   .slug-line { font-size: 11px; color: var(--muted); font-weight: 600; word-break: break-all; flex-basis: 100%; }
 
   .add-btn {
@@ -458,6 +469,7 @@
     <p class="lead">저장하면 손님에게 바로 보낼 수 있는 진행상태 링크가 만들어집니다.</p>
     <div class="grp">
       <label class="fld"><span>거래처 / 손님 이름 *</span><input id="nClient" placeholder="예) 동구청" /></label>
+      <label class="fld"><span>고객 연락처 <em style="font-style:normal;color:var(--muted)">— 관리자 화면에만 보입니다</em></span><input id="nPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="예) 010-1234-5678" /></label>
       <label class="fld"><span>품목 *</span><input id="nTitle" placeholder="예) 전단지 A4 양면 4천매" /></label>
       <label class="fld"><span>규격 · 인쇄 조건</span><input id="nSpec" placeholder="예) A4 4도 양면" /></label>
       <div class="row2">
@@ -566,6 +578,11 @@
     if (o.payment === "입금대기") return "pending";
     if (o.payment === "미결제") return "unpaid";
     return "none";
+  }
+  // 연락처를 tel: 링크로. 숫자가 충분하지 않으면 빈 값(버튼을 숨긴다).
+  function telHref(v) {
+    var d = String(v || "").replace(/[^0-9+]/g, "");
+    return d.replace(/\D/g, "").length >= 4 ? "tel:" + d : "";
   }
   function toast(text, ms) {
     var t = $("toast");
@@ -728,6 +745,7 @@
         title: o.title || "",
         spec: o.spec || "",
         qty: o.qty || "",
+        phone: o.phone || "",
         due: o.due || "",
         created: o.created || "",
         stage: Math.max(0, Math.min(4, Number(o.stage) || 0)),
@@ -1052,6 +1070,11 @@
       '<div class="grp"><div class="glabel">결제</div><div class="seg pay3">' + paySeg + "</div>" +
       '<label class="fld" style="margin-top:8px"><span>수량 (참고 표기)</span><input data-field="qty" value="' + esc(o.qty) + '" placeholder="예) 4,000매" /></label>' +
       "</div>" +
+      '<div class="grp"><div class="glabel">고객 연락처 <span class="cnt" style="color:var(--muted);letter-spacing:0">관리자 화면에만 보입니다</span></div>' +
+      '<div class="phoneline"><input data-field="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="예) 010-1234-5678" value="' + esc(o.phone) + '" />' +
+      '<a class="callbtn" data-role="call" href="' + (telHref(o.phone) ? esc(telHref(o.phone)) : "#") + '"' +
+      (telHref(o.phone) ? "" : " hidden") + '>📞 전화</a></div>' +
+      '<span class="hintline">손님 페이지에는 표시되지 않습니다. 입력 후 바로 통화할 수 있어요.</span></div>' +
       '<div class="grp"><div class="glabel">일정 · 수령</div>' +
       '<div class="row2">' +
       '<label class="fld" style="margin:0"><span>납품 예정</span><input data-field="due" type="datetime-local" value="' + esc(o.due) + '" /></label>' +
@@ -1251,6 +1274,15 @@
     var key = f.getAttribute("data-field");
     if (key === "amount") o.amount = Math.max(0, Number(String(f.value).replace(/[^0-9]/g, "")) || 0);
     else o[key] = f.value;
+    if (key === "phone") {
+      var callBtn = card.querySelector('[data-role="call"]');
+      if (callBtn) {
+        var tel = telHref(f.value);
+        callBtn.hidden = !tel;
+        if (tel) callBtn.setAttribute("href", tel);
+        else callBtn.setAttribute("href", "#");
+      }
+    }
     updateDirty();
   });
 
@@ -1514,6 +1546,7 @@
       title: title,
       spec: $("nSpec").value.trim(),
       qty: "",
+      phone: $("nPhone").value.trim(),
       due: $("nDue").value || "",
       created: kstNow().slice(0, 10),
       stage: Number($("nStage").value) || 0,
@@ -1544,7 +1577,7 @@
     expanded[slug] = true;
     render();
     closeSheet("newSheet");
-    ["nClient", "nTitle", "nSpec", "nQty", "nUnit", "nPrice", "nDue", "nSlug"].forEach(function (id) { $(id).value = ""; });
+    ["nClient", "nPhone", "nTitle", "nSpec", "nQty", "nUnit", "nPrice", "nDue", "nSlug"].forEach(function (id) { $(id).value = ""; });
     $("nStage").value = "0";
     $("nPayment").value = "미결제";
     previewSlug();

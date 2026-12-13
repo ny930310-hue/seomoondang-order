@@ -292,6 +292,10 @@
       ".inv-undecided{font-size:13px;font-weight:700;color:var(--warn);background:var(--warn-soft);border:1px solid #f2ddba;border-radius:10px;padding:9px 11px;margin-top:10px}",
       ".inv-paym{margin-top:11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}",
       ".cmt-lock{font-size:12.5px;font-weight:700;color:#15803d;background:#e8f5ec;border:1px solid #c8e6d3;border-radius:10px;padding:10px 12px;margin:0 0 10px;line-height:1.5}",
+      ".cfm-list{display:grid;gap:9px;margin:0 0 12px}",
+      ".cfm-list .cfm-check{font-size:13px;font-weight:700}",
+      ".cfm-hint{font-size:11.5px;font-weight:700;color:var(--muted,#8a8578);margin:0}",
+      ".cfm-hint[hidden]{display:none !important}",
       ".cmt-text:disabled{background:#f4f2ec;color:var(--muted);cursor:not-allowed}",
       "[hidden]{display:none !important}"
     ].join("\n");
@@ -677,7 +681,11 @@
       '<div class="cfm-warn-b">시안 확정 후 오탈자·수정 및 변동 사항으로 인한 무상 재작업은 불가능하며, 재작업 시 추가 제작 비용이 청구됩니다.</div></div>' +
       '<div class="cfm-inv" style="font-size:12.5px;color:var(--ink-2);background:#fcfbf7;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:0 0 12px;line-height:1.5">' +
       esc(summary) + "</div>" +
-      '<label class="cfm-check"><input type="checkbox" id="cfmAgree" /><span>위 내용을 확인했으며, 시안과 발주를 최종 확정합니다.</span></label>' +
+      '<div class="cfm-list" id="cfmList">' +
+      '<label class="cfm-check"><input type="checkbox" id="cfmChk1" /><span>1. 오자·수량·규격(사이즈)을 모두 확인했습니다.</span></label>' +
+      '<label class="cfm-check"><input type="checkbox" id="cfmChk2" /><span>2. 연락처·주소·계좌번호 등 표기 내용을 확인했습니다.</span></label>' +
+      '<p class="cfm-hint" id="cfmHint">두 항목을 모두 확인하면 확정 버튼이 활성화됩니다.</p>' +
+      "</div>" +
       '<div class="cfm-row"><button type="button" class="btn-confirm" id="cfmBtn" disabled>✅ 시안·발주 최종 확정하기</button>' +
       '<span class="cfm-status" id="cfmStatus">아직 확정하지 않았습니다.</span></div>' +
       '<div class="cmt-msg" id="cfmMsg" role="status" aria-live="polite"></div>' +
@@ -686,7 +694,10 @@
       '<button type="button" class="btn-ghost" id="cfmCopy">📋 확정 내용 복사</button></div>' +
       '<p class="cmt-note">확정 시각은 이 브라우저에만 저장되고, 확정 내용은 메일로 세문당에 전달됩니다.</p>';
 
-    var agree = document.getElementById("cfmAgree");
+    var chk1 = document.getElementById("cfmChk1");
+    var chk2 = document.getElementById("cfmChk2");
+    var cfmList = document.getElementById("cfmList");
+    var cfmHint = document.getElementById("cfmHint");
     var btn = document.getElementById("cfmBtn");
     var statusEl = document.getElementById("cfmStatus");
     var msgEl = document.getElementById("cfmMsg");
@@ -694,6 +705,12 @@
     var retryBtn = document.getElementById("cfmRetry");
     var copyBtn = document.getElementById("cfmCopy");
     var sending = false;
+    /* 필수 확인 체크리스트 2개를 모두 체크해야 확정 버튼이 열린다 */
+    function allChecked() { return !!(chk1 && chk2 && chk1.checked && chk2.checked); }
+    function syncChecks() {
+      btn.disabled = !allChecked();
+      if (cfmHint) cfmHint.hidden = allChecked();
+    }
 
     function msg(text, kind) {
       msgEl.textContent = text;
@@ -702,8 +719,7 @@
     function showConfirmed(extra) {
       statusEl.textContent = "✅ 확정 완료 · " + cfm.at + "";
       statusEl.className = "cfm-status done";
-      agree.checked = true;
-      agree.disabled = true;
+      if (cfmList) cfmList.hidden = true;   // 확정된 건은 체크리스트 대신 완료 배너 + 잠긴 코멘트
       btn.hidden = true;
       btn.disabled = true;
       if (extra) msg(extra.text, extra.kind);
@@ -725,11 +741,11 @@
           lsSet(LS, cfm);
           showConfirmed({ text: "✅ 확정 완료! 발주서가 세문당(smd3333@naver.com)으로 발송되었습니다. 담당자가 확인 후 연락드립니다.", kind: "ok" });
         } else {
-          agree.disabled = true;
           btn.hidden = true;
           lsSet(LS, cfm);
           statusEl.textContent = "✅ 확정 완료 · " + cfm.at;
           statusEl.className = "cfm-status done";
+          if (cfmList) cfmList.hidden = true;
           msg("확정은 저장됐지만 메일 발송에 실패했습니다. [📨 확정 메일 다시 보내기]를 누르거나 [📋 확정 내용 복사]로 카톡·문자에 붙여 보내 주세요.", "err");
           fb.hidden = false;
           lockComments();
@@ -747,9 +763,12 @@
         msg("확정은 저장되어 있습니다. 확정 내용을 세문당에 보내려면 [📨 확정 메일 다시 보내기]를 눌러 주세요.", "info");
       }
     } else {
-      agree.addEventListener("change", function () { btn.disabled = !agree.checked; });
+      [chk1, chk2].forEach(function (c) {
+        if (!c) return;
+        c.addEventListener("change", syncChecks);
+      });
       btn.addEventListener("click", function () {
-        if (!agree.checked || sending) return;
+        if (!allChecked() || sending) return;
         cfm = { at: stamp(), version: window.SMD_DESIGN_LABEL || "시안", sentAt: "" };
         lsSet(LS, cfm);
         lockComments();

@@ -80,6 +80,30 @@
   .sum span { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .02em; }
   .sum.hot b { color: var(--warn); }
 
+  /* ---------- 이번 달 매출 · 미수금 ---------- */
+  .monthbar {
+    margin: 9px 0 0; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 11px 12px;
+  }
+  .monthbar .mb-top { display: flex; align-items: baseline; gap: 8px; }
+  .monthbar .mb-mon { font-size: 12px; font-weight: 800; color: var(--ink-2); letter-spacing: .02em; }
+  .monthbar .mb-tot {
+    margin-left: auto; font-size: 19px; font-weight: 800;
+    font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+  }
+  .monthbar .mb-rows { display: flex; gap: 6px; margin-top: 9px; }
+  .monthbar .mb {
+    flex: 1; min-width: 0; border-radius: 9px; padding: 7px 9px; cursor: default;
+    background: #fcfbf7; border: 1px solid var(--line-2);
+  }
+  .monthbar .mb[data-mb="unpaid"] { cursor: pointer; }
+  .monthbar .mb b { display: block; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+  .monthbar .mb span { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .monthbar .mb.paid b { color: var(--ok); }
+  .monthbar .mb.unpaid b { color: var(--danger); }
+  .monthbar .mb.unpaid.zero b { color: var(--muted); }
+  .monthbar .mb-foot { font-size: 10.5px; color: var(--muted); font-weight: 600; margin: 7px 0 0; }
+
   /* ---------- 검색 · 필터 ---------- */
   .toolbar { padding: 12px 0 6px; position: sticky; top: 59px; z-index: 20; background: linear-gradient(var(--paper) 78%, rgba(247,244,238,0)); }
   .search { position: relative; }
@@ -135,6 +159,13 @@
   .badge.b-pay.none { background: #f4f2ec; color: #6b665c; }
   .chev { color: var(--muted); font-size: 12px; flex: none; width: 10px; }
 
+  .card-quick { display: flex; justify-content: flex-end; gap: 6px; padding: 0 12px 10px; }
+  .card-quick .reorder {
+    height: 32px; padding: 0 12px; border-radius: 9px; cursor: pointer;
+    font-size: 12px; font-weight: 800; background: var(--accent-soft); color: var(--accent);
+    border: 1px solid #cfe6e1; white-space: nowrap;
+  }
+  .card-quick .reorder:active { transform: translateY(1px); }
   .card-body { border-top: 1px dashed var(--line); padding: 14px 13px 15px; display: grid; gap: 15px; }
   .glabel {
     display: flex; align-items: center; gap: 6px; margin: 0 0 7px;
@@ -371,6 +402,14 @@
   .sheet .grp { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 13px; margin: 0 0 10px; }
   .sheet .grp h3 { font-size: 12.5px; margin: 0 0 8px; color: var(--ink); letter-spacing: .02em; }
   .sheet .note { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin: 8px 0 0; }
+  .reorder-note {
+    font-size: 12.5px; font-weight: 700; color: var(--accent); background: var(--accent-soft);
+    border: 1px solid #cfe6e1; border-radius: 10px; padding: 9px 11px; margin: 0 0 10px; line-height: 1.5;
+  }
+  .reorder-note span { font-weight: 600; color: var(--ink-2); }
+  .nsub { margin-top: 11px; border-top: 1px dashed var(--line); padding-top: 11px; }
+  .nsub-t { font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 0 0 7px; }
+  .nsub-t span { font-weight: 700; color: var(--accent); }
   .sheet .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .sheet .row > * { flex: 1; }
   .sheet .row > .fit { flex: none; }
@@ -657,6 +696,7 @@
 
 <div class="wrap" id="appMain" hidden>
   <section class="summary" id="summary"></section>
+  <section class="monthbar" id="monthBar" hidden></section>
   <section class="toolbar">
     <div class="search">
       <span class="mag">🔎</span>
@@ -666,7 +706,7 @@
       <button type="button" data-filter="all" class="on">전체</button>
       <button type="button" data-filter="active">진행중</button>
       <button type="button" data-filter="done">완료</button>
-      <button type="button" data-filter="unpaid">결제미완료</button>
+      <button type="button" data-filter="unpaid">미수금</button>
     </div>
   </section>
 
@@ -762,8 +802,9 @@
 <div class="sheet-bg" id="newSheet" hidden>
   <div class="sheet">
     <button type="button" class="close" data-close="newSheet">✕</button>
-    <h2>새 발주 건 추가</h2>
-    <p class="lead">저장하면 손님에게 바로 보낼 수 있는 진행상태 링크가 만들어집니다.</p>
+    <h2 id="newSheetTitle">새 발주 건 추가</h2>
+    <p class="lead" id="newSheetLead">저장하면 손님에게 바로 보낼 수 있는 진행상태 링크가 만들어집니다.</p>
+    <div class="reorder-note" id="reorderNote" hidden></div>
     <div class="grp">
       <label class="fld"><span>거래처 / 손님 이름 *</span><input id="nClient" placeholder="예) 동구청" /></label>
       <label class="fld"><span>고객 연락처 <em style="font-style:normal;color:var(--muted)">— 관리자 화면에만 보입니다</em></span><input id="nPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="예) 010-1234-5678" /></label>
@@ -775,6 +816,11 @@
       </div>
       <label class="fld"><span>단가 (원 · VAT 별도)</span><input id="nPrice" type="number" min="0" inputmode="numeric" placeholder="0" /></label>
       <span class="hintline" id="nTotalPreview">공급가액 0원 · 부가세 0원 · 합계 0원</span>
+      <div class="nsub">
+        <div class="nsub-t">추가 품목 <span id="nExtraCnt"></span></div>
+        <div class="items" id="nExtraItems"></div>
+        <button type="button" class="additem" id="nAddItem">＋ 품목 추가</button>
+      </div>
       <div class="fld"><span>납품 예정</span>
         <div class="dueline">
           <button type="button" class="duebtn empty" id="nDueBtn"><span class="ic">📅</span><span class="duetxt">날짜 선택</span></button>
@@ -952,6 +998,8 @@
   var saving = false;
   var loading = false;
   var doneOpen = false;          // 📦 완료함 펼침 상태 유지
+  var reorderFrom = "";          // 🔁 재주문: 원본 주문 slug
+  var newExtra = [];             // 새 발주 시트의 추가 품목(2번째부터)
   var printOrder = null;         // 🖨️ 미리보기 중인 주문
   var printTab = "work";         // work | est | inv
 
@@ -1424,7 +1472,8 @@
     return ORDERS.filter(function (o) {
       if (filter === "active" && o.stage >= 4) return false;
       if (filter === "done" && o.stage < 4) return false;
-      if (filter === "unpaid" && o.payment === "결제완료") return false;
+      // 미수금: 미결제·입금대기 건만
+      if (filter === "unpaid" && o.payment !== "미결제" && o.payment !== "입금대기") return false;
       if (!q) return true;
       var hay = [o.client, o.title, o.slug, o.memo, o.note, o.spec, o.qty, o.tracking].join(" ").toLowerCase();
       return hay.indexOf(q) >= 0;
@@ -1450,6 +1499,36 @@
       box(active, "진행중", "active") +
       box(done, "완료", "done") +
       box(unpaid, "결제미완료", "unpaid", !!unpaid);
+  }
+
+  /* 이번 달 매출 · 미수금 (📦 완료함에 들어간 주문까지 포함, VAT 포함 총액) */
+  function monthKeyOf(o) {
+    var m = /^(\d{4})-(\d{2})/.exec(String(o.created || o.updatedAt || ""));
+    return m ? m[1] + "-" + m[2] : "";
+  }
+  function updateMonthBar() {
+    var el = $("monthBar");
+    if (!el) return;
+    var now = new Date(Date.now() + 9 * 3600 * 1000);
+    var mk = now.getUTCFullYear() + "-" + pad2(now.getUTCMonth() + 1);
+    var mon = now.getUTCMonth() + 1;
+    var list = ORDERS.filter(function (o) { return monthKeyOf(o) === mk; });
+    var sum = 0, paid = 0, paidN = 0, unpaid = 0, unpaidN = 0;
+    list.forEach(function (o) {
+      var t = orderTotal(o);
+      sum += t;
+      if (o.payment === "결제완료") { paid += t; paidN++; }
+      else { unpaid += t; unpaidN++; }
+    });
+    el.hidden = false;
+    el.innerHTML =
+      '<div class="mb-top"><span class="mb-mon">' + mon + '월 합계 <span style="font-weight:600;color:var(--muted)">· VAT 포함</span></span>' +
+      '<span class="mb-tot">' + won0(sum) + "</span></div>" +
+      '<div class="mb-rows">' +
+      '<div class="mb paid"><b>' + won0(paid) + '</b><span>입금완료 · ' + paidN + '건</span></div>' +
+      '<div class="mb unpaid' + (unpaid ? "" : " zero") + '" data-mb="unpaid"><b>' + won0(unpaid) + '</b><span>미수금 · ' + unpaidN + '건</span></div>' +
+      "</div>" +
+      '<p class="mb-foot">' + mon + '월 주문 ' + list.length + '건 (📦 완료함 포함) · 미수금은 미결제·입금대기 건입니다.</p>';
   }
 
   function thumbHtml(o, d, idx) {
@@ -1584,12 +1663,15 @@
       '<span class="c-side"><span class="badge b-stage s' + st + '">' + esc(stageLabel) + "</span>" +
       '<span class="badge b-pay ' + ps + '">' + esc(o.payment) + "</span></span>" +
       '<span class="chev">' + (open ? "▴" : "▾") + "</span>" +
-      "</button>" + (open ? bodyHtml(o) : "") + "</article>";
+      "</button>" +
+      '<div class="card-quick"><button type="button" class="reorder" data-act="reorder">🔁 똑같이 재주문</button></div>' +
+      (open ? bodyHtml(o) : "") + "</article>";
   }
 
-  function doneSectionHtml(list) {
-    return '<details class="donebox" id="doneBox"' + (doneOpen ? " open" : "") + ">" +
-      '<summary><span>📦 완료함 <span class="n">(' + list.length + '건)</span></span>' +
+  function doneSectionHtml(list, label, forceOpen) {
+    var title = label || "📦 완료함";
+    return '<details class="donebox" id="doneBox"' + ((forceOpen == null ? doneOpen : forceOpen) ? " open" : "") + ">" +
+      '<summary><span>' + esc(title) + ' <span class="n">(' + list.length + '건)</span></span>' +
       '<span class="dw">출고 완료 · 결제완료</span></summary>' +
       '<div class="donegrid">' + list.map(cardHtml).join("") + "</div></details>";
   }
@@ -1604,15 +1686,31 @@
       $("list").innerHTML = '<p class="empty">조건에 맞는 발주 건이 없습니다.<br />검색어나 필터를 바꿔 보세요.</p>';
       return;
     }
-    // 기본(전체·검색 없음) 화면에서만 완료 주문을 아래 📦 완료함으로 접어 둔다.
-    // 검색어가 있으면 완료 주문도 바로 보이도록 위 목록에 함께 보여 준다.
-    var split = filter === "all" && !query.trim();
-    var doneItems = split ? items.filter(isDone) : [];
-    var mainItems = split ? items.filter(function (o) { return !isDone(o); }) : items;
-    var html = mainItems.length
-      ? mainItems.map(cardHtml).join("")
-      : '<p class="empty">진행 중인 주문이 없습니다. 아래 <b>📦 완료함</b>에서 완료된 주문을 볼 수 있습니다.</p>';
-    if (doneItems.length) html += doneSectionHtml(doneItems);
+    var q = query.trim();
+    var mainItems = items, doneItems = [], doneLabel = "", forceOpen = null;
+    if (q && filter !== "done") {
+      // 검색할 때는 진행 중 주문뿐 아니라 📦 완료함의 과거 주문도 함께 보여 준다.
+      // 완료 주문은 📦 완료함에 모아 자동으로 펼친다.
+      doneItems = items.filter(isDone);
+      mainItems = items.filter(function (o) { return !isDone(o); });
+      doneLabel = "📦 완료함 · 검색 결과";
+      forceOpen = true;
+    } else if (filter === "all") {
+      // 기본(전체·검색 없음) 화면에서는 완료 주문을 아래 📦 완료함으로 접어 둔다.
+      doneItems = items.filter(isDone);
+      mainItems = items.filter(function (o) { return !isDone(o); });
+      forceOpen = doneOpen;
+    }
+    var html;
+    if (mainItems.length) {
+      html = mainItems.map(cardHtml).join("");
+    } else if (q) {
+      html = '<p class="empty">진행 중인 주문에서는 찾지 못했습니다.' +
+        (doneItems.length ? " 아래 <b>📦 완료함</b>의 검색 결과를 확인해 주세요." : " 다른 검색어로 찾아보세요.") + "</p>";
+    } else {
+      html = '<p class="empty">진행 중인 주문이 없습니다. 아래 <b>📦 완료함</b>에서 완료된 주문을 볼 수 있습니다.</p>';
+    }
+    if (doneItems.length) html += doneSectionHtml(doneItems, doneLabel, forceOpen);
     $("list").innerHTML = html;
   }
   function setFilter(f) {
@@ -1622,8 +1720,9 @@
     });
     renderList();
     updateSummary();
+    updateMonthBar();
   }
-  function render() { renderList(); updateSummary(); updateDirty(); }
+  function render() { renderList(); updateSummary(); updateMonthBar(); updateDirty(); }
 
   function rerenderCard(slug) {
     var el = document.querySelector('.card[data-slug="' + slug.replace(/"/g, '\\"') + '"]');
@@ -1632,6 +1731,7 @@
     if (!o) { render(); return; }
     el.outerHTML = cardHtml(o);
     updateSummary();
+    updateMonthBar();
     updateDirty();
   }
   function findOrder(slug) {
@@ -1928,6 +2028,10 @@
       rerenderCard(slug);
       return;
     }
+    if (act === "reorder") {
+      openReorder(o);
+      return;
+    }
     if (act === "dueopen") {
       openCal({ mode: "card", slug: slug, value: o.due });
       return;
@@ -2170,6 +2274,15 @@
     if (!b) return;
     setFilter(b.getAttribute("data-sum"));
   });
+  // 이번 달 요약 바에서 미수금을 누르면 미수금 건만 모아 본다
+  $("monthBar").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-mb]");
+    if (!b) return;
+    if (b.getAttribute("data-mb") === "unpaid") {
+      setFilter("unpaid");
+      toast("미수금(미결제·입금대기) 건만 모았습니다.");
+    }
+  });
   // 📦 완료함 펼침 상태 기억
   $("list").addEventListener("toggle", function (e) {
     if (e.target && e.target.id === "doneBox") doneOpen = e.target.open;
@@ -2189,7 +2302,7 @@
     bg.addEventListener("click", function (e) { if (e.target === bg) bg.hidden = true; });
   });
   $("settingsBtn").addEventListener("click", function () { openSheet("settingsSheet"); });
-  $("addBtn").addEventListener("click", function () { openSheet("newSheet"); });
+  $("addBtn").addEventListener("click", function () { resetNewSheet(); openSheet("newSheet"); });
 
   /* ------------------------------------------------------------------ 공급자 정보 (설정) */
   var BIZ_FIELDS = [
@@ -2457,15 +2570,54 @@
   $("lockNow").addEventListener("click", function () { lockNow(); toast("잠갔습니다."); });
 
   /* ------------------------------------------------------------------ 새 발주 */
+  function newFirstItem() {
+    return {
+      name: $("nTitle").value.trim(),
+      spec: $("nSpec").value.trim(),
+      qty: Math.max(0, Number($("nQty").value) || 0),
+      unit: $("nUnit").value.trim(),
+      price: Math.max(0, Number($("nPrice").value) || 0)
+    };
+  }
+  function collectNewItems() {
+    var out = [newFirstItem()];
+    newExtra.forEach(function (it) {
+      out.push({
+        name: String(it.name || "").trim(),
+        spec: String(it.spec || "").trim(),
+        qty: Math.max(0, Number(it.qty) || 0),
+        unit: String(it.unit || "").trim(),
+        price: Math.max(0, Number(it.price) || 0)
+      });
+    });
+    return out;
+  }
+  function renderNewExtra() {
+    var box = $("nExtraItems");
+    $("nExtraCnt").textContent = newExtra.length ? "(" + newExtra.length + "개)" : "";
+    if (!newExtra.length) {
+      box.innerHTML = '<div class="thumb-empty">추가 품목이 없습니다. 첫 품목은 위에 적으면 됩니다.</div>';
+      return;
+    }
+    box.innerHTML = newExtra.map(function (it, i) {
+      return '<div class="item" data-idx="' + i + '">' +
+        '<div class="ihead"><span class="ino">품목 ' + (i + 2) + '</span>' +
+        '<button type="button" class="idel" data-act="nx-del" data-idx="' + i + '" title="삭제">×</button></div>' +
+        '<input data-xitem="name" placeholder="품목명 (예: 상장)" value="' + esc(it.name) + '" />' +
+        '<input data-xitem="spec" placeholder="규격 · 인쇄 조건" value="' + esc(it.spec) + '" />' +
+        '<div class="i3">' +
+        '<label><span>수량</span><input data-xitem="qty" type="number" min="0" inputmode="numeric" value="' + (Number(it.qty) || 0) + '" /></label>' +
+        '<label><span>단위</span><input data-xitem="unit" placeholder="장/매" value="' + esc(it.unit) + '" /></label>' +
+        '<label><span>단가 (원)</span><input data-xitem="price" type="number" min="0" inputmode="numeric" value="' + (Number(it.price) || 0) + '" /></label>' +
+        "</div></div>";
+    }).join("");
+  }
   function previewSlug() {
     var s = $("nSlug").value.trim() || slugify($("nClient").value) || slugify($("nTitle").value) || "";
     $("nSlugPreview").textContent = s || "…";
   }
   function previewNewTotal() {
-    var t = calcTotals([{
-      qty: Math.max(0, Number($("nQty").value) || 0),
-      price: Math.max(0, Number($("nPrice").value) || 0)
-    }]);
+    var t = calcTotals(collectNewItems());
     $("nTotalPreview").textContent = "공급가액 " + money(t.supply) + " · 부가세 " + money(t.vat) + " · 합계 " + money(t.total) +
       (t.total ? " (VAT 포함)" : "");
   }
@@ -2476,6 +2628,84 @@
   $("nClient").addEventListener("input", function () {
     if (!$("nSlug").value.trim()) previewSlug();
   });
+  function resetNewSheet() {
+    reorderFrom = "";
+    newExtra = [];
+    ["nClient", "nPhone", "nTitle", "nSpec", "nQty", "nUnit", "nPrice", "nDue", "nSlug"].forEach(function (id) { $(id).value = ""; });
+    renderNewExtra();
+    refreshNDueBtn();
+    $("nStage").value = "0";
+    $("nPayment").value = "미결제";
+    $("newSheetTitle").textContent = "새 발주 건 추가";
+    $("newSheetLead").textContent = "저장하면 손님에게 바로 보낼 수 있는 진행상태 링크가 만들어집니다.";
+    $("reorderNote").hidden = true;
+    $("newMsg").hidden = true;
+    previewSlug();
+    previewNewTotal();
+  }
+  /* 🔁 똑같이 재주문: 거래처·연락처·품목·단가를 그대로 채워 새 발주 시트를 연다. */
+  function openReorder(o) {
+    var items = (o.items && o.items.length) ? o.items
+      : [{ name: o.title || "", spec: o.spec || "", qty: 0, unit: "", price: 0 }];
+    var first = items[0] || {};
+    reorderFrom = o.slug;
+    $("nClient").value = o.client || "";
+    $("nPhone").value = o.phone || "";
+    $("nTitle").value = o.title || first.name || "";
+    $("nSpec").value = first.spec || o.spec || "";
+    $("nQty").value = Number(first.qty) > 0 ? String(Number(first.qty)) : "";
+    $("nUnit").value = first.unit || "";
+    $("nPrice").value = Number(first.price) > 0 ? String(Number(first.price)) : "";
+    newExtra = items.slice(1).map(function (it) {
+      return {
+        name: it.name || "", spec: it.spec || "",
+        qty: Number(it.qty) || 0, unit: it.unit || "", price: Number(it.price) || 0
+      };
+    });
+    renderNewExtra();
+    $("nDue").value = "";
+    refreshNDueBtn();
+    $("nStage").value = "0";
+    $("nPayment").value = "미결제";
+    $("nSlug").value = "";
+    $("newSheetTitle").textContent = "🔁 똑같이 재주문";
+    $("newSheetLead").textContent = "원래 주문의 거래처·연락처·품목·단가를 그대로 채웠습니다. 저장하면 새 주문 링크가 만들어집니다.";
+    var note = $("reorderNote");
+    note.hidden = false;
+    note.innerHTML = "원본: " + esc(o.client || "-") + " · " + esc(o.title || "-") +
+      " <span>— 진행 단계·결제 상태·송장·시안·확정은 새로 시작합니다.</span>";
+    $("newMsg").hidden = true;
+    previewSlug();
+    previewNewTotal();
+    openSheet("newSheet");
+  }
+  $("nAddItem").addEventListener("click", function () {
+    newExtra.push({ name: "", spec: "", qty: 1, unit: "", price: 0 });
+    renderNewExtra();
+    previewNewTotal();
+  });
+  $("nExtraItems").addEventListener("input", function (e) {
+    var f = e.target.closest("[data-xitem]");
+    if (!f) return;
+    var row = f.closest(".item");
+    if (!row) return;
+    var it = newExtra[Number(row.getAttribute("data-idx"))];
+    if (!it) return;
+    var k = f.getAttribute("data-xitem");
+    if (k === "qty" || k === "price") it[k] = Math.max(0, Number(String(f.value).replace(/[^0-9]/g, "")) || 0);
+    else it[k] = f.value;
+    previewNewTotal();
+  });
+  $("nExtraItems").addEventListener("click", function (e) {
+    var b = e.target.closest('[data-act="nx-del"]');
+    if (!b) return;
+    var i = Number(b.getAttribute("data-idx"));
+    if (isNaN(i) || !newExtra[i]) return;
+    newExtra.splice(i, 1);
+    renderNewExtra();
+    previewNewTotal();
+  });
+  renderNewExtra();
   $("newSave").addEventListener("click", async function () {
     var m = $("newMsg");
     var client = $("nClient").value.trim();
@@ -2490,12 +2720,15 @@
       slug = base + "-" + n++;
       if (n > 40) { slug = base + "-" + Date.now().toString(36).slice(-3); break; }
     }
+    var newItems = collectNewItems().filter(function (it) { return it.name || it.price > 0; });
+    if (!newItems.length) newItems = [{ name: title, spec: $("nSpec").value.trim(), qty: 0, unit: "", price: 0 }];
+    if (!newItems[0].name) newItems[0].name = title;
     var order = {
       slug: slug,
       client: client,
       honorific: client + " 담당자님",
       title: title,
-      spec: $("nSpec").value.trim(),
+      spec: newItems[0].spec || $("nSpec").value.trim(),
       qty: "",
       phone: $("nPhone").value.trim(),
       due: $("nDue").value || "",
@@ -2503,13 +2736,7 @@
       stage: Number($("nStage").value) || 0,
       payment: $("nPayment").value,
       amount: 0,
-      items: [{
-        name: title,
-        spec: $("nSpec").value.trim(),
-        qty: Math.max(0, Number($("nQty").value) || 0),
-        unit: $("nUnit").value.trim(),
-        price: Math.max(0, Number($("nPrice").value) || 0)
-      }],
+      items: newItems,
       supply: 0,
       vat: 0,
       total: 0,
@@ -2528,19 +2755,15 @@
     expanded[slug] = true;
     render();
     closeSheet("newSheet");
-    ["nClient", "nPhone", "nTitle", "nSpec", "nQty", "nUnit", "nPrice", "nDue", "nSlug"].forEach(function (id) { $(id).value = ""; });
-    refreshNDueBtn();
-    $("nStage").value = "0";
-    $("nPayment").value = "미결제";
-    previewSlug();
-    previewNewTotal();
+    var wasReorder = !!reorderFrom;
+    resetNewSheet();
     if (!TOKEN) {
       m.hidden = true;
       openSheet("tokenHelp");
       toast("목록에는 추가했습니다. 저장하려면 토큰을 넣어 주세요.", 4200);
       return;
     }
-    var ok = await saveAll({ message: "새 발주 건 추가: " + client + " / " + title });
+    var ok = await saveAll({ message: (wasReorder ? "재주문 발주 건 추가: " : "새 발주 건 추가: ") + client + " / " + title });
     if (ok) copyText(shareUrl(order), function () { toast("저장 완료 · 손님 링크를 복사했어요", 4000); });
   });
 

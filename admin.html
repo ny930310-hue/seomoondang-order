@@ -2618,7 +2618,7 @@
   }
   function previewNewTotal() {
     var t = calcTotals(collectNewItems());
-    $("nTotalPreview").textContent = "공급가액 " + money(t.supply) + " · 부가세 " + money(t.vat) + " · 합계 " + money(t.total) +
+    $("nTotalPreview").textContent = "공급가액 " + won0(t.supply) + " · 부가세 " + won0(t.vat) + " · 합계 " + won0(t.total) +
       (t.total ? " (VAT 포함)" : "");
   }
   ["nQty", "nPrice"].forEach(function (id) {

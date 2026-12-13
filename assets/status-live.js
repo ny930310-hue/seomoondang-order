@@ -682,7 +682,7 @@
       '<div class="cfm-inv" style="font-size:12.5px;color:var(--ink-2);background:#fcfbf7;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:0 0 12px;line-height:1.5">' +
       esc(summary) + "</div>" +
       '<div class="cfm-list" id="cfmList">' +
-      '<label class="cfm-check"><input type="checkbox" id="cfmChk1" /><span>1. 오자·수량·규격(사이즈)을 모두 확인했습니다.</span></label>' +
+      '<label class="cfm-check"><input type="checkbox" id="cfmChk1" /><span>1. 오탈자·수량·규격(사이즈)을 모두 확인했습니다.</span></label>' +
       '<label class="cfm-check"><input type="checkbox" id="cfmChk2" /><span>2. 연락처·주소·계좌번호 등 표기 내용을 확인했습니다.</span></label>' +
       '<p class="cfm-hint" id="cfmHint">두 항목을 모두 확인하면 확정 버튼이 활성화됩니다.</p>' +
       "</div>" +

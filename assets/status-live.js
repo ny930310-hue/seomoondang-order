@@ -387,8 +387,9 @@
     var node = box.firstChild;
     if (cur) cur.parentNode.replaceChild(node, cur);
     else {
-      var design = document.getElementById("designBox");
-      if (design && design.parentNode) design.parentNode.insertBefore(node, design);
+      // 시안·확정 영역이 맨 위로 올라갔으므로 발주 내역서는 주문 정보·공정 아래(계좌 안내 앞)에 둔다.
+      var anchor = paySec || document.getElementById("confirmBox") || document.getElementById("designBox");
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(node, anchor);
     }
     // 발주 내역서에 계좌·결제 상태가 함께 나오므로 맨 아래 계좌 안내는 접는다
     if (paySec) paySec.style.display = "none";

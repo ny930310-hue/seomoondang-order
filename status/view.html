@@ -791,10 +791,6 @@
       '<section class="steps-box" aria-label="진행 단계"><ol class="steps">' +
       '<div class="track"></div><div class="fill" style="width:' + (stage / 4 * 80).toFixed(1) + '%"></div>' +
       steps + "</ol></section>" +
-      '<section class="grid"><h2>주문 정보</h2><dl class="kv">' + kv.join("") + "</dl>" + noteLine + "</section>" +
-      proc +
-      invHtml +
-      (invHtml ? payReqHtml : "") +
       '<section class="list-box" id="designBox"><h2>🎨 시안 확인 및 수정 요청</h2>' + designBlock(o.designs) + "</section>" +
       '<section class="list-box" id="commentBox">' +
       "<h2>💬 시안 수정 코멘트</h2>" +
@@ -819,6 +815,10 @@
       '<div class="cfm-send" id="cfmSendWrap" hidden><button type="button" class="btn-ghost" id="cfmSend">📨 확정 알림 보내기</button>' +
       '<span class="cfm-send-note" id="cfmSendNote">확정 알림을 보내야 세문당에 확정 사실이 전달됩니다.</span></div>' +
       "</section>" +
+      '<section class="grid"><h2>주문 정보</h2><dl class="kv">' + kv.join("") + "</dl>" + noteLine + "</section>" +
+      proc +
+      invHtml +
+      (invHtml ? payReqHtml : "") +
       paySection(o, st) +
       visitSection() +
       (invHtml ? "" : payReqHtml) +

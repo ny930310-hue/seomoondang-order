@@ -277,7 +277,9 @@
   var LS_ACCOUNT = "농협은행 351-1321-4350-73 (예금주 이선록)";
 
   function lineAmount(it) {
-    return Math.round((Number(it && it.qty) || 0) * (Number(it && it.price) || 0));
+    // 수량을 안 적은 품목은 1개로 계산한다. (단가만 넣고 수량은 빈 경우)
+    var q = (it && (it.qty === "" || it.qty == null)) ? 1 : (Number(it && it.qty) || 0);
+    return Math.round(q * (Number(it && it.price) || 0));
   }
   function totalsOf(o) {
     var items = o.items || [];

@@ -1014,7 +1014,7 @@
   /* 출고 완료(마지막 단계)이면서 결제완료인 주문 = 완료함 */
   function isDone(o) { return o.stage >= 4 && o.payment === "결제완료"; }
   function orderTotal(o) {
-    var t = calcTotals(o.items);
+    var t = effectiveTotals(o);
     if (t.total > 0) return t.total;
     return Number(o.total) || 0;
   }
@@ -1273,7 +1273,7 @@
           return {
             name: it.name || "",
             spec: it.spec || "",
-            qty: Number(it.qty) || 0,
+            qty: (it.qty === "" || it.qty == null) ? "" : (Number(it.qty) || 0),
             unit: it.unit || "",
             price: Number(it.price) || 0
           };
@@ -1281,6 +1281,7 @@
         supply: Number(o.supply) || 0,
         vat: Number(o.vat) || 0,
         total: Number(o.total) || 0,
+        totalOverride: Number(o.totalOverride) || 0,
         memo: o.memo || "",
         note: o.note || "",
         shipMethod: o.shipMethod || "",
@@ -1299,7 +1300,7 @@
       if (!o.items.length) {
         o.items = [{ name: o.title || "품목", spec: o.spec || "", qty: 1, unit: "건", price: 0 }];
       }
-      var tt = calcTotals(o.items);
+      var tt = effectiveTotals(o);
       if (tt.total > 0) {
         o.supply = tt.supply; o.vat = tt.vat; o.total = tt.total; o.amount = tt.total;
       } else if (Number(o.total) > 0) {
@@ -1561,13 +1562,34 @@
   function calcTotals(items) {
     var supply = 0;
     (items || []).forEach(function (it) {
-      supply += Math.round((Number(it.qty) || 0) * (Number(it.price) || 0));
+      supply += Math.round(qtyNum(it) * (Number(it.price) || 0));
     });
     var vat = Math.round(supply * 0.1);
     return { supply: supply, vat: vat, total: supply + vat };
   }
+  /* 수량을 안 적은 품목은 1개로 계산한다. (단가만 넣고 수량은 비워 두는 경우) */
+  function qtyNum(it) {
+    if (!it) return 0;
+    var q = it.qty;
+    if (q === "" || q == null) return 1;
+    var n = Number(q);
+    return isNaN(n) ? 1 : n;
+  }
+  function qtyBlank(it) {
+    return !!it && (it.qty === "" || it.qty == null);
+  }
+  /* 품목 합계. 부가세 포함 합계를 직접 맞춰 둔 주문(o.totalOverride)은
+     그 금액을 기준으로 공급가·부가세를 나눈다. 예) 합계 600,000원 → 공급가 545,455 + 부가세 54,545 */
+  function effectiveTotals(o) {
+    var fixed = Number(o && o.totalOverride) || 0;
+    if (fixed > 0) {
+      var supply = Math.round(fixed / 1.1);
+      return { supply: supply, vat: fixed - supply, total: fixed, fixed: true };
+    }
+    return calcTotals(o && o.items);
+  }
   function applyTotals(o) {
-    var t = calcTotals(o.items);
+    var t = effectiveTotals(o);
     o.supply = t.supply;
     o.vat = t.vat;
     o.total = t.total;
@@ -1575,11 +1597,13 @@
     return t;
   }
   function totalsInner(o) {
-    var t = calcTotals(o.items);
+    var t = effectiveTotals(o);
+    var note = t.fixed
+      ? '<div class="undecided" style="background:#e8f5ec;border-color:#c8e6d3;color:#15803d">부가세 포함 합계를 ' + won0(t.total) + '으로 맞췄습니다 — 공급가 ' + won0(t.supply) + ' + 부가세 ' + won0(t.vat) + '.</div>'
+      : (t.total ? "" : '<div class="undecided">단가를 넣으면 부가세·합계가 자동 계산됩니다.</div>');
     return '<div class="tr"><span>공급가액</span><b>' + money(t.supply) + "</b></div>" +
       '<div class="tr"><span>부가세 (VAT 10%)</span><b>' + money(t.vat) + "</b></div>" +
-      '<div class="tr tot"><span>총 합계 (VAT 포함)</span><b>' + money(t.total) + "</b></div>" +
-      (t.total ? "" : '<div class="undecided">단가를 넣으면 부가세·합계가 자동 계산됩니다.</div>');
+      '<div class="tr tot"><span>총 합계 (VAT 포함)</span><b>' + money(t.total) + "</b></div>" + note;
   }
   function itemRowHtml(it, i) {
     return '<div class="item" data-idx="' + i + '">' +
@@ -1588,7 +1612,7 @@
       '<input data-item="name" placeholder="품목명 (예: 전단지 A4)" value="' + esc(it.name) + '" />' +
       '<input data-item="spec" placeholder="규격 · 인쇄 조건 (예: 4도 양면)" value="' + esc(it.spec) + '" />' +
       '<div class="i3">' +
-      '<label><span>수량</span><input data-item="qty" type="number" min="0" inputmode="numeric" value="' + (Number(it.qty) || 0) + '" /></label>' +
+      '<label><span>수량</span><input data-item="qty" type="number" min="0" inputmode="numeric" placeholder="수량 없음" value="' + esc(qtyBlank(it) ? "" : it.qty) + '" /></label>' +
       '<label><span>단위</span><input data-item="unit" placeholder="장/매" value="' + esc(it.unit) + '" /></label>' +
       '<label><span>단가 (원)</span><input data-item="price" type="number" min="0" inputmode="numeric" value="' + (Number(it.price) || 0) + '" /></label>' +
       "</div></div>";
@@ -1622,6 +1646,8 @@
       '<div class="totals" data-role="totals">' + totalsInner(o) + "</div></div>" +
       '<div class="grp"><div class="glabel">결제</div><div class="seg pay3">' + paySeg + "</div>" +
       '<label class="fld" style="margin-top:8px"><span>수량 (참고 표기)</span><input data-field="qty" value="' + esc(o.qty) + '" placeholder="예) 4,000매" /></label>' +
+      '<label class="fld" style="margin-top:8px"><span>부가세 포함 합계 맞추기 <em style="font-style:normal;color:var(--muted)">— 비우면 자동 계산</em></span><input data-field="totalOverride" type="number" min="0" inputmode="numeric" placeholder="예) 600000" value="' + (Number(o.totalOverride) || "") + '" /></label>' +
+      '<span class="hintline">예) 600000을 넣으면 공급가 545,455 + 부가세 54,545 = 600,000원으로 맞춰지고, 저장해도 되돌아가지 않습니다.</span>' +
       "</div>" +
       '<div class="grp"><div class="glabel">고객 연락처 <span class="cnt" style="color:var(--muted);letter-spacing:0">관리자 화면에만 보입니다</span></div>' +
       '<div class="phoneline"><input data-field="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="예) 010-1234-5678" value="' + esc(o.phone) + '" />' +
@@ -1905,19 +1931,20 @@
       return '<tr class="empty"><td colspan="5">품목이 없습니다.</td></tr>';
     }
     return items.map(function (it) {
-      var q = Number(it.qty) || 0, pr = Number(it.price) || 0, amt = Math.round(q * pr);
+      var pr = Number(it.price) || 0;
+      var q = qtyNum(it), sum = Math.round(q * pr);          // 수량이 비어 있으면 1개로 계산
       var nm = String(it.name || "").trim() || "—";
       var sp = String(it.spec || "").trim();
       return "<tr><td>" + esc(nm) + (sp ? '<span class="sub">' + esc(sp) + "</span>" : "") + "</td>" +
         "<td>" + esc(String(it.unit || "").trim() || "식") + "</td>" +
-        '<td class="n">' + (q ? q.toLocaleString("ko-KR") : "1") + "</td>" +
+        '<td class="n">' + (qtyBlank(it) ? "-" : q.toLocaleString("ko-KR")) + "</td>" +
         '<td class="n">' + (pr ? pr.toLocaleString("ko-KR") : "—") + "</td>" +
-        '<td class="n">' + (pr ? amt.toLocaleString("ko-KR") : "—") + "</td></tr>";
+        '<td class="n">' + (pr ? sum.toLocaleString("ko-KR") : "—") + "</td></tr>";
     }).join("");
   }
 
   function mdocTotals(o) {
-    var t = calcTotals(o.items);
+    var t = effectiveTotals(o);
     var supply = t.total ? t.supply : (Number(o.supply) || 0);
     var vat = t.total ? t.vat : (Number(o.vat) || 0);
     var total = t.total ? t.total : (Number(o.total) || 0);
@@ -2157,7 +2184,8 @@
       if (!it0) return;
       var k = itemInput.getAttribute("data-item");
       if (k === "qty" || k === "price") {
-        it0[k] = Math.max(0, Number(String(itemInput.value).replace(/[^0-9]/g, "")) || 0);
+        var digits = String(itemInput.value).replace(/[^0-9]/g, "");
+        it0[k] = (k === "qty" && digits === "") ? "" : Math.max(0, Number(digits) || 0);
       } else {
         it0[k] = itemInput.value;
       }
@@ -2175,7 +2203,12 @@
     if (!o) return;
     var key = f.getAttribute("data-field");
     if (key === "amount") o.amount = Math.max(0, Number(String(f.value).replace(/[^0-9]/g, "")) || 0);
-    else o[key] = f.value;
+    else if (key === "totalOverride") {
+      o.totalOverride = Math.max(0, Number(String(f.value).replace(/[^0-9]/g, "")) || 0);
+      applyTotals(o);
+      var tBox2 = card.querySelector('[data-role="totals"]');
+      if (tBox2) tBox2.innerHTML = totalsInner(o);
+    } else o[key] = f.value;
     if (key === "phone") {
       var callBtn = card.querySelector('[data-role="call"]');
       if (callBtn) {

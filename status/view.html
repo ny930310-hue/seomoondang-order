@@ -844,7 +844,11 @@
     unpaid: "아직 입금 전입니다. 아래 계좌로 입금해 주세요.",
     none: "결제 여부를 세문당에서 확인하고 있습니다."
   };
-  function lineAmount(it) { return Math.round((Number(it && it.qty) || 0) * (Number(it && it.price) || 0)); }
+  function lineAmount(it) {
+    /* 수량을 안 적은 품목은 1개로 계산 (단가만 넣은 경우) */
+    var q = (it && (it.qty === "" || it.qty == null)) ? 1 : (Number(it && it.qty) || 0);
+    return Math.round(q * (Number(it && it.price) || 0));
+  }
   function totalsOf(o) {
     var items = o.items || [];
     if (typeof o.total === "number" && (o.total > 0 || o.supply > 0)) {

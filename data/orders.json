@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T13:35:00+09:00",
+  "updatedAt": "2026-12-14T13:37:16+09:00",
   "stages": [
     "접수",
     "제작 중",
@@ -43,7 +43,7 @@
       "total": 71500,
       "memo": "",
       "note": "",
-      "shipMethod": "택배",
+      "shipMethod": "방문수령 ",
       "tracking": "",
       "designs": [],
       "page": null,
@@ -54,7 +54,7 @@
         "finishes": [],
         "shipChecks": []
       },
-      "updatedAt": "2026-12-14T13:34:41+09:00"
+      "updatedAt": "2026-12-14T13:37:16+09:00"
     },
     {
       "slug": "bonbit",

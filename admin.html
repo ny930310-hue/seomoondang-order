@@ -1081,6 +1081,26 @@
     var d = String(v || "").replace(/[^0-9+]/g, "");
     return d.replace(/\D/g, "").length >= 4 ? "tel:" + d : "";
   }
+  /* 송장 한 칸에 여러 번호(쉼표·세미콜론·줄바꿈으로 구분)를 적었을 때 한 줄씩 나눈다.
+     택배사를 안 적은 번호는 앞 번호의 택배사 이름을 붙여 준다. */
+  function trackLines(t) {
+    var out = [], prevCarrier = "";
+    String(t == null ? "" : t).split(/[,;\r\n]+/).forEach(function (seg) {
+      seg = seg.replace(/\s+/g, " ").trim();
+      if (!seg) return;
+      var hasNo = /\d/.test(seg);
+      var name = seg.replace(/[\d\-–—()#]/g, " ").replace(/\s+/g, " ").trim();
+      if (!hasNo) { if (name) prevCarrier = name; return; }
+      out.push(!name && prevCarrier ? prevCarrier + " " + seg : seg);
+      if (name) prevCarrier = name;
+    });
+    return out;
+  }
+  function trackHtml(t) {
+    var lines = trackLines(t);
+    if (!lines.length) lines = [String(t == null ? "" : t)];
+    return lines.map(esc).join("<br />");
+  }
   function toast(text, ms) {
     var t = $("toast");
     t.textContent = text;
@@ -1612,8 +1632,9 @@
       '<div class="fld"><span>납품 예정</span>' + dueLineHtml(o.due) + "</div>" +
       '<div class="row2" style="margin-top:8px">' +
       '<label class="fld" style="margin:0"><span>수령 방법</span><input data-field="shipMethod" value="' + esc(o.shipMethod) + '" placeholder="택배 / 직접배송 / 방문수령" /></label>' +
-      '<label class="fld" style="margin:0"><span>송장 (택배사·번호)</span><input data-field="tracking" value="' + esc(o.tracking) + '" placeholder="예) CJ 1234-5678" /></label>' +
+      '<label class="fld" style="margin:0"><span>송장 (택배사·번호)</span><input data-field="tracking" value="' + esc(o.tracking) + '" placeholder="예) CJ 1234-5678" title="여러 개면 쉼표(,)로 구분해 한 칸에 적으세요" /></label>' +
       "</div>" +
+      '<span class="hintline">송장이 여러 개면 쉼표(,)나 줄바꿈으로 나눠 한 칸에 적으세요 — 번호마다 손님 페이지에 🚚 배송조회 · 📋 복사 버튼이 따로 나옵니다.</span>' +
       '<label class="fld"><span>고객 안내 문구 <em style="font-style:normal;color:var(--accent)">— 손님 페이지에 보입니다</em></span>' +
       '<textarea data-field="note" placeholder="예) 축결혼 500매, 부의 500매 구분 포장">' + esc(o.note) + "</textarea></label>" +
       '<label class="fld"><span>작업 메모 <em style="font-style:normal;color:var(--muted)">— 관리자만 봅니다</em></span>' +
@@ -1766,7 +1787,12 @@
       lines.push("[세문당] " + who + ", 주문하신 " + (o.title || "제작물") + " 출고했습니다.", "");
       lines.push("· 품목: " + (o.title || "-"));
       if (o.shipMethod) lines.push("· 수령 방법: " + o.shipMethod);
-      lines.push("· 송장번호: " + (o.tracking ? o.tracking : "발송 후 따로 안내드립니다"));
+      var tl = trackLines(o.tracking);
+      if (tl.length === 1) lines.push("· 송장번호: " + tl[0]);
+      else if (tl.length > 1) {
+        lines.push("· 송장번호");
+        tl.forEach(function (t) { lines.push("   - " + t); });
+      } else lines.push("· 송장번호: 발송 후 따로 안내드립니다");
       lines.push("", "아래 링크에서 배송 조회와 진행 상황을 보실 수 있습니다.", url);
       lines.push("", "받으신 물건에 문제가 있으면 이 톡으로 알려 주세요. 감사합니다.");
     }
@@ -1829,7 +1855,7 @@
       "<tbody>" + rows + "</tbody></table>" +
       "<h4>후가공</h4>" + chipsHtml(fins, "후가공 없음") +
       "<h4>배송 체크</h4>" + chipsHtml(checks, "배송 체크 항목 없음") +
-      (o.tracking ? '<p style="margin:5px 0 0"><b>송장</b> ' + esc(o.tracking) + "</p>" : "") +
+      (o.tracking ? '<p style="margin:5px 0 0"><b>송장</b> ' + trackHtml(o.tracking) + "</p>" : "") +
       "<h4>메모</h4>" +
       '<div class="memo">' + (o.memo ? esc(o.memo) : '<span class="d-dim">—</span>') + "</div>" +
       (o.note ? '<p style="margin:6px 0 0"><b>손님 요청·안내</b>: ' + esc(o.note) + "</p>" : "") +

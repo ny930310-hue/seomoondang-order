@@ -79,28 +79,47 @@
     { re: /(fedex)/i, name: "FedEx" },
     { re: /(ups)/i, name: "UPS" }
   ];
-  function carrierName(raw) {
+  // 적힌 글에서 택배사 이름을 찾고, 그 이름을 뺀 나머지(번호 부분)도 함께 돌려준다.
+  // "GS25 1234-5678"처럼 택배사 이름에 숫자가 섞여 있어도 번호를 헷갈리지 않게 하려는 것.
+  function carrierMatch(raw) {
     var s = String(raw == null ? "" : raw);
     for (var i = 0; i < CARRIERS.length; i++) {
-      if (CARRIERS[i].re.test(s)) return CARRIERS[i].name;
+      if (CARRIERS[i].re.test(s)) return { name: CARRIERS[i].name, rest: s.replace(CARRIERS[i].re, " ") };
     }
-    return "";
+    return { name: "", rest: s };
   }
-  // 송장번호에서 숫자만 뽑아 택배사와 조합한 실시간 조회 링크를 만든다.
-  // 숫자가 4자리 미만이면 송장번호로 보지 않고 버튼을 만들지 않는다.
-  function trackInfo(tracking) {
-    var raw = String(tracking == null ? "" : tracking).trim();
-    var digits = (raw.match(/\d/g) || []).join("");
-    if (!raw || digits.length < 4) return null;
-    var carrier = carrierName(raw);
-    var query = carrier ? carrier + " " + digits : digits + " 배송조회";
-    return {
-      raw: raw,
-      digits: digits,
-      carrier: carrier,
-      query: query,
-      url: "https://search.naver.com/search.naver?query=" + encodeURIComponent(query)
-    };
+  function carrierName(raw) { return carrierMatch(raw).name; }
+
+  // 송장 한 칸에 여러 번호를 적을 수 있다 — 쉼표(,), 세미콜론(;), 줄바꿈으로 구분한다.
+  // 예) "CJ대한통운 1234-5678-9012, 9876-5432-1098" → 두 번호 모두 CJ대한통운으로 조회
+  function splitTracking(raw) {
+    return String(raw == null ? "" : raw)
+      .split(/[,;\r\n]+/)
+      .map(function (s) { return s.replace(/\s+/g, " ").trim(); })
+      .filter(function (s) { return s.length > 0; });
+  }
+  // 조각마다 번호와 조회 링크를 만든다. 택배사를 안 적은 조각은 앞 조각의 택배사를 물려받고,
+  // 숫자가 4자리 미만인 조각(택배사 이름만 적힌 경우)은 번호로 보지 않고 건너뛴다.
+  function trackList(tracking) {
+    var out = [];
+    var lastCarrier = "";
+    splitTracking(tracking).forEach(function (seg) {
+      var hit = carrierMatch(seg);
+      if (hit.name) lastCarrier = hit.name;
+      var digits = (hit.rest.match(/\d/g) || []).join("");
+      if (digits.length < 4) return;
+      var carrier = hit.name || lastCarrier;
+      var query = carrier ? carrier + " " + digits : digits + " 배송조회";
+      out.push({
+        raw: seg,
+        label: (hit.name || !carrier) ? seg : carrier + " " + digits,
+        digits: digits,
+        carrier: carrier,
+        query: query,
+        url: "https://search.naver.com/search.naver?query=" + encodeURIComponent(query)
+      });
+    });
+    return out;
   }
   function trackCss() {
     if (document.getElementById("smdTrkCss")) return;
@@ -114,21 +133,32 @@
       ".tk-copy{color:var(--accent,#0f766e);background:var(--accent-soft,#e6f2ef);border-color:#cfe6e1}",
       ".tk-go:active,.tk-copy:active{transform:translateY(1px)}",
       ".tk-pending{color:var(--muted,#8a8578);font-size:13px}",
+      ".tk-list{display:block}",
+      ".tk-row{display:block;padding:2px 0}",
+      ".tk-row + .tk-row{margin-top:6px;padding-top:8px;border-top:1px dashed var(--line,#e4e0d6)}",
       "@media (max-width:420px){.tk-acts{display:flex;margin-left:0;margin-top:6px}}",
       "@media print{.tk-acts{display:none !important}}"
     ].join("\n");
     document.head.appendChild(st);
   }
-  function trackCellHtml(o, stage) {
-    var tk = trackInfo(o.tracking);
-    if (!tk) {
-      return '<span class="tk-pending">' + (stage >= 4 ? "등록 예정" : "출고 시 안내") + "</span>";
-    }
-    return '<span class="tk-no">' + esc(tk.raw) + "</span>" +
-      '<span class="tk-acts">' +
+  function trackActsHtml(tk) {
+    return '<span class="tk-acts">' +
       '<a class="tk-go" href="' + esc(tk.url) + '" target="_blank" rel="noopener">🚚 배송조회</a>' +
       '<button type="button" class="tk-copy" data-act="trk-copy" data-no="' + esc(tk.digits) + '">📋 복사</button>' +
       "</span>";
+  }
+  // 송장이 여러 개면 한 줄에 하나씩 쌓고, 번호마다 배송조회·복사 버튼을 따로 붙인다.
+  function trackCellHtml(o, stage) {
+    var list = trackList(o.tracking);
+    if (!list.length) {
+      return '<span class="tk-pending">' + (stage >= 4 ? "등록 예정" : "출고 시 안내") + "</span>";
+    }
+    if (list.length === 1) {
+      return '<span class="tk-no">' + esc(list[0].raw) + "</span>" + trackActsHtml(list[0]);
+    }
+    return '<span class="tk-list">' + list.map(function (tk) {
+      return '<span class="tk-row"><span class="tk-no">' + esc(tk.label) + "</span>" + trackActsHtml(tk) + "</span>";
+    }).join("") + "</span>";
   }
 
   /* ---------------- 시안 사진 ---------------- */

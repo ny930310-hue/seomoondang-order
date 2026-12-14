@@ -392,6 +392,9 @@
   .tk-copy { color: var(--accent); background: var(--accent-soft); border-color: #cfe6e1; }
   .tk-go:active, .tk-copy:active { transform: translateY(1px); }
   .tk-pending { color: var(--muted); font-size: 13px; }
+  .tk-list { display: block; }
+  .tk-row { display: block; padding: 2px 0; }
+  .tk-row + .tk-row { margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
   @media (max-width: 420px) {
     .tk-acts { display: flex; margin-left: 0; margin-top: 6px; }
   }
@@ -538,37 +541,59 @@
     { re: /(fedex)/i, name: "FedEx" },
     { re: /(ups)/i, name: "UPS" }
   ];
-  function carrierName(raw) {
+  function carrierMatch(raw) {
     var s = String(raw == null ? "" : raw);
     for (var i = 0; i < CARRIERS.length; i++) {
-      if (CARRIERS[i].re.test(s)) return CARRIERS[i].name;
+      if (CARRIERS[i].re.test(s)) return { name: CARRIERS[i].name, rest: s.replace(CARRIERS[i].re, " ") };
     }
-    return "";
+    return { name: "", rest: s };
   }
-  function trackInfo(tracking) {
-    var raw = String(tracking == null ? "" : tracking).trim();
-    var digits = (raw.match(/\d/g) || []).join("");
-    if (!raw || digits.length < 4) return null;
-    var carrier = carrierName(raw);
-    var query = carrier ? carrier + " " + digits : digits + " 배송조회";
-    return {
-      raw: raw,
-      digits: digits,
-      carrier: carrier,
-      query: query,
-      url: "https://search.naver.com/search.naver?query=" + encodeURIComponent(query)
-    };
+  function carrierName(raw) { return carrierMatch(raw).name; }
+  /* 송장 한 칸에 여러 번호를 적을 수 있다 — 쉼표(,), 세미콜론(;), 줄바꿈으로 구분 */
+  function splitTracking(raw) {
+    return String(raw == null ? "" : raw)
+      .split(/[,;\r\n]+/)
+      .map(function (s) { return s.replace(/\s+/g, " ").trim(); })
+      .filter(function (s) { return s.length > 0; });
   }
-  function trackCellHtml(o, stage) {
-    var tk = trackInfo(o.tracking);
-    if (!tk) {
-      return '<span class="tk-pending">' + (stage >= 4 ? "등록 예정" : "출고 시 안내") + "</span>";
-    }
-    return '<span class="tk-no">' + esc(tk.raw) + "</span>" +
-      '<span class="tk-acts">' +
+  function trackList(tracking) {
+    var out = [];
+    var lastCarrier = "";
+    splitTracking(tracking).forEach(function (seg) {
+      var hit = carrierMatch(seg);
+      if (hit.name) lastCarrier = hit.name;
+      var digits = (hit.rest.match(/\d/g) || []).join("");
+      if (digits.length < 4) return;
+      var carrier = hit.name || lastCarrier;
+      var query = carrier ? carrier + " " + digits : digits + " 배송조회";
+      out.push({
+        raw: seg,
+        label: (hit.name || !carrier) ? seg : carrier + " " + digits,
+        digits: digits,
+        carrier: carrier,
+        query: query,
+        url: "https://search.naver.com/search.naver?query=" + encodeURIComponent(query)
+      });
+    });
+    return out;
+  }
+  function trackActsHtml(tk) {
+    return '<span class="tk-acts">' +
       '<a class="tk-go" href="' + esc(tk.url) + '" target="_blank" rel="noopener">🚚 배송조회</a>' +
       '<button type="button" class="tk-copy" data-act="trk-copy" data-no="' + esc(tk.digits) + '">📋 복사</button>' +
       "</span>";
+  }
+  function trackCellHtml(o, stage) {
+    var list = trackList(o.tracking);
+    if (!list.length) {
+      return '<span class="tk-pending">' + (stage >= 4 ? "등록 예정" : "출고 시 안내") + "</span>";
+    }
+    if (list.length === 1) {
+      return '<span class="tk-no">' + esc(list[0].raw) + "</span>" + trackActsHtml(list[0]);
+    }
+    return '<span class="tk-list">' + list.map(function (tk) {
+      return '<span class="tk-row"><span class="tk-no">' + esc(tk.label) + "</span>" + trackActsHtml(tk) + "</span>";
+    }).join("") + "</span>";
   }
   function $(id) { return document.getElementById(id); }
   function stamp() {

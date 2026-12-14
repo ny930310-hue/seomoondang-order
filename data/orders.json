@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T13:37:16+09:00",
+  "updatedAt": "2026-12-14T13:39:47+09:00",
   "stages": [
     "접수",
     "제작 중",
@@ -21,12 +21,12 @@
       "created": "2026-12-14",
       "stage": 0,
       "payment": "미결제",
-      "amount": 71500,
+      "amount": 148500,
       "items": [
         {
           "name": "피켓",
           "spec": "폼보드/피켓 600*400",
-          "qty": 1,
+          "qty": 3,
           "unit": "",
           "price": 35000
         },
@@ -38,9 +38,9 @@
           "price": 30000
         }
       ],
-      "supply": 65000,
-      "vat": 6500,
-      "total": 71500,
+      "supply": 135000,
+      "vat": 13500,
+      "total": 148500,
       "memo": "",
       "note": "",
       "shipMethod": "방문수령 ",
@@ -54,7 +54,7 @@
         "finishes": [],
         "shipChecks": []
       },
-      "updatedAt": "2026-12-14T13:37:16+09:00"
+      "updatedAt": "2026-12-14T13:39:47+09:00"
     },
     {
       "slug": "bonbit",

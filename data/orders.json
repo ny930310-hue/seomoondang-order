@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T13:46:50+09:00",
+  "updatedAt": "2026-12-14T14:32:00+09:00",
   "stages": [
     "접수",
     "제작 중",
@@ -45,7 +45,16 @@
       "note": "",
       "shipMethod": "방문수령 ",
       "tracking": "",
-      "designs": [],
+      "designs": [
+        {
+          "ver": "v1",
+          "path": "designs/포스터-피켓/v1-1.jpg"
+        },
+        {
+          "ver": "v1",
+          "path": "designs/포스터-피켓/v1-2.jpg"
+        }
+      ],
       "page": null,
       "lookupKeys": [
         "포스터/피켓"
@@ -54,7 +63,7 @@
         "finishes": [],
         "shipChecks": []
       },
-      "updatedAt": "2026-12-14T13:46:50+09:00"
+      "updatedAt": "2026-12-14T14:32:00+09:00"
     },
     {
       "slug": "bonbit",

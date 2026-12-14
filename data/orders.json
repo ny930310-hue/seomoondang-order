@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T13:31:24+09:00",
+  "updatedAt": "2026-12-14T13:34:41+09:00",
   "stages": [
     "접수",
     "제작 중",
@@ -9,6 +9,53 @@
     "출고 완료"
   ],
   "orders": [
+    {
+      "slug": "포스터-피켓",
+      "client": "포스터/피켓",
+      "honorific": "포스터/피켓 담당자님",
+      "title": "피켓",
+      "spec": "폼보드/피켓 600*400",
+      "qty": "",
+      "phone": "01023409292",
+      "due": "2026-12-14",
+      "created": "2026-12-14",
+      "stage": 0,
+      "payment": "미결제",
+      "amount": 71500,
+      "items": [
+        {
+          "name": "피켓",
+          "spec": "폼보드/피켓 600*400",
+          "qty": 1,
+          "unit": "",
+          "price": 35000
+        },
+        {
+          "name": "폼보드/포스터",
+          "spec": "400*500",
+          "qty": 1,
+          "unit": "",
+          "price": 30000
+        }
+      ],
+      "supply": 65000,
+      "vat": 6500,
+      "total": 71500,
+      "memo": "",
+      "note": "",
+      "shipMethod": "택배",
+      "tracking": "",
+      "designs": [],
+      "page": null,
+      "lookupKeys": [
+        "포스터/피켓"
+      ],
+      "processes": {
+        "finishes": [],
+        "shipChecks": []
+      },
+      "updatedAt": "2026-12-14T13:34:41+09:00"
+    },
     {
       "slug": "bonbit",
       "client": "본빛네이처예술교육원",

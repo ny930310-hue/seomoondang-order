@@ -1297,6 +1297,7 @@
     });
     if (Array.isArray(data.stages) && data.stages.length === 5) STAGES_FROM_FILE = data.stages;
     ORDERS.forEach(function (o) {
+      if (!o.totalOverride) delete o.totalOverride;   // 안 쓴 주문에는 남기지 않는다
       if (!o.items.length) {
         o.items = [{ name: o.title || "품목", spec: o.spec || "", qty: 1, unit: "건", price: 0 }];
       }
@@ -2205,6 +2206,7 @@
     if (key === "amount") o.amount = Math.max(0, Number(String(f.value).replace(/[^0-9]/g, "")) || 0);
     else if (key === "totalOverride") {
       o.totalOverride = Math.max(0, Number(String(f.value).replace(/[^0-9]/g, "")) || 0);
+      if (!o.totalOverride) delete o.totalOverride;
       applyTotals(o);
       var tBox2 = card.querySelector('[data-role="totals"]');
       if (tBox2) tBox2.innerHTML = totalsInner(o);

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T17:12:18+09:00",
+  "updatedAt": "2026-12-15T16:59:50+09:00",
   "stages": [
     "접수",
     "제작 중",
@@ -300,64 +300,6 @@
           },
           {
             "name": "송장·수령인 확인",
-            "done": false
-          }
-        ]
-      },
-      "updatedAt": "2026-12-12T21:30:00+09:00"
-    },
-    {
-      "slug": "outdoor",
-      "client": "옥외광고협회",
-      "honorific": "옥외광고협회 담당자님",
-      "title": "덧방용 제작물",
-      "spec": "덧방 작업용 출력물",
-      "qty": "",
-      "phone": "",
-      "due": "2026-12-14T09:00",
-      "created": "2026-12-12",
-      "stage": 1,
-      "payment": "미결제",
-      "amount": 0,
-      "items": [
-        {
-          "name": "덧방용 제작물",
-          "spec": "덧방 작업용 출력물",
-          "qty": 1,
-          "unit": "건",
-          "price": 0
-        }
-      ],
-      "supply": 0,
-      "vat": 0,
-      "total": 0,
-      "memo": "",
-      "note": "월요일 오전 옥외광고협회 방문 전달",
-      "shipMethod": "직접배송",
-      "tracking": "",
-      "designs": [],
-      "page": "status/outdoor.html",
-      "lookupKeys": [
-        "옥외"
-      ],
-      "processes": {
-        "finishes": [
-          {
-            "name": "출력·재단",
-            "done": false
-          }
-        ],
-        "shipChecks": [
-          {
-            "name": "수량·규격 검수",
-            "done": true
-          },
-          {
-            "name": "포장 완료",
-            "done": true
-          },
-          {
-            "name": "방문 전달 품목 확인",
             "done": false
           }
         ]

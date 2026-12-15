@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T16:59:50+09:00",
+  "updatedAt": "2026-12-15T17:02:53+09:00",
   "stages": [
     "접수",
     "제작 중",
@@ -9,6 +9,53 @@
     "출고 완료"
   ],
   "orders": [
+    {
+      "slug": "빚어내다",
+      "client": "빚어내다",
+      "honorific": "빚어내다 담당자님",
+      "title": "중철 8페이지 회원고객차트",
+      "spec": "A4 180모조",
+      "qty": "",
+      "phone": "01041732908",
+      "due": "",
+      "created": "2026-12-15",
+      "stage": 1,
+      "payment": "결제완료",
+      "amount": 594000,
+      "items": [
+        {
+          "name": "중철 8페이지 회원고객차트",
+          "spec": "A4 180모조",
+          "qty": 100,
+          "unit": "",
+          "price": 3600
+        },
+        {
+          "name": "양면인쇄 고객상담차트",
+          "spec": "A4 180모조",
+          "qty": 300,
+          "unit": "",
+          "price": 600
+        }
+      ],
+      "supply": 540000,
+      "vat": 54000,
+      "total": 594000,
+      "memo": "",
+      "note": "",
+      "shipMethod": "택배",
+      "tracking": "",
+      "designs": [],
+      "page": null,
+      "lookupKeys": [
+        "빚어내다"
+      ],
+      "processes": {
+        "finishes": [],
+        "shipChecks": []
+      },
+      "updatedAt": "2026-12-15T17:02:53+09:00"
+    },
     {
       "slug": "수산인더스트리",
       "client": "수산인더스트리",

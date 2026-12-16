@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T17:28:28+09:00",
+  "updatedAt": "2026-12-16T10:49:27+09:00",
   "stages": [
     "접수",
     "제작 중",
@@ -9,6 +9,46 @@
     "출고 완료"
   ],
   "orders": [
+    {
+      "slug": "디케이종합건설",
+      "client": "디케이종합건설",
+      "honorific": "디케이종합건설 담당자님",
+      "title": "명함 즉석 100매",
+      "spec": "",
+      "qty": "",
+      "phone": "052-709-9881",
+      "due": "",
+      "created": "2026-12-16",
+      "stage": 0,
+      "payment": "미결제",
+      "amount": 27500,
+      "items": [
+        {
+          "name": "명함 즉석 100매",
+          "spec": "",
+          "qty": 1,
+          "unit": "",
+          "price": 25000
+        }
+      ],
+      "supply": 25000,
+      "vat": 2500,
+      "total": 27500,
+      "memo": "",
+      "note": "",
+      "shipMethod": "택배",
+      "tracking": "",
+      "designs": [],
+      "page": null,
+      "lookupKeys": [
+        "디케이종합건설"
+      ],
+      "processes": {
+        "finishes": [],
+        "shipChecks": []
+      },
+      "updatedAt": "2026-12-16T10:49:27+09:00"
+    },
     {
       "slug": "빚어내다",
       "client": "빚어내다",
